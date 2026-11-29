@@ -37,6 +37,36 @@ isn't GPL (see [art/NOTICE.md](art/NOTICE.md)), so `truck_mount.py` builds them 
 > **Scope:** designed and fit-tested for the SL-300 only. Other Shredlights models may use
 > different connectors, and supporting them is out of scope for this project.
 
+### Other lights: SL-1000 (under research, not tested)
+
+Whether the **SL-1000** fits is being researched; nobody has printed and fitted one on these mounts
+yet. What a web search found (2026-11-29):
+
+- **The connector is probably the same.** Retailers list both the SL-1000(+) and the SL-300(+) as
+  fitting any Shredlights **S-LOCK** mount, and Shredlights' own Action Clip / Action Mount is sold as
+  fitting the SL-1000, SL-300, SL-R1 and SL-200. No source shows an SL-1000 in a copy of the SL-300
+  skateboard bracket, which is what the v7 receiver is.
+- **The generation may matter.** One retailer notes that some skateboard mounts don't fit older
+  lights, so the original lights and the newer "+" versions (SL-300+, SL-1000+) may differ.
+- **The SL-1000 is bigger.** A Printables maker adapting a dual bullbar mount to the SL-1000 had to
+  move the top mount back 20 mm for its size. No official dimensions were found. The front clamps
+  roll each light 45° outboard close to the strut, and the rear bar holds two lights 56 mm apart with
+  the charging-port cover lifting out between them, all checked against an SL-300-sized body only.
+
+To check one: snap it into a printed v7 receiver, then fit it on the truck and look at the
+clearances. Measurements of its body (length, width, height, and how far it stands out past the
+flange) would let the light placeholder in `truck_mount.py` and `rear_mount.py` check the clearances
+in the model.
+
+Sources: [Exway](https://www.exwayboard.com/products/shredlights),
+[Evolve: SL-1000](https://rideevolve.com/products/shredlights-sl-1000),
+[Evolve: Shredlights mounts](https://www.rideevolve.com/products/shredlights-mounts),
+[Ben Buckler Boards: SL-1000+](https://benbucklerboards.com.au/products/shredlights-sl-1000-front-light),
+[Lip Trix: SL-1000+](https://reach.dog/shop/lip-trix-boardshop/products/shred-lights-sl-1000-single-pack),
+[Ride and Glide: SL-200 mounts](https://www.rideandglide.co.uk/?p=19976),
+[Evolve help: mount compatibility](https://help.evolveskateboards.com/en-US/are-shredlights-mounts-compatible-with-evolve-boards-1977883),
+[Printables: Acedeck Z1 bullbar SL-1000 mount](https://www.printables.com/model/739682-acedeck-z1-bullbar-shredlight-sl-1000-mount).
+
 The geometry is a copy of the stock powder-coated sheet-metal bracket, measured from
 photos against a ruler and then refined by test prints. The reference photos are
 [front with ruler](docs/reference/front-with-ruler.jpg) and [side, showing depth](docs/reference/side-depth.jpg).
@@ -411,6 +441,7 @@ clamp path (head, front arm, keeper, nut), or it will lose preload faster.
 - [x] **v1.3** (2026-11-27): receiver v7, front truck clamps m19, rear light mount r7
 - [x] **v1.4** (2026-11-29): receiver v7, front truck clamps m21, rear light mount r7, dummy charging-port cover v6
 - [ ] Ride r7, and check the lower part and its nut pocket for cracks
+- [ ] SL-1000 compatibility (under research, see [Other lights](#other-lights-sl-1000-under-research-not-tested)): fit one in a v7 receiver and on both trucks, or measure its body for the model
 - [ ] Later candidates, after m21 is ridden: a second nut, a nut slot in the saddle, other ways of holding the keeper
 
 ## License
