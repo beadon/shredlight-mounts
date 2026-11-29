@@ -78,9 +78,9 @@ v2 and v4 both spread about 1 mm, which puts the SL-300's upper tongue at about 
 
 A two-part clamp holds the v7 receiver on the truck. The Mach One S hanger has no mounting holes, so the clamp grips a strut directly: the diagonal "rake" above each triangular window in the hanger plate. Left and right are mirror images, one per strut.
 
-![Truck mount m14, shaded renders](docs/truck_render.png)
+![Truck mount m21 on a schematic front truck, four views](docs/render_front.png)
 
-The renders come from `render_views.py`. A three-view silhouette drawing of one mount is in [`docs/truck_views.png`](docs/truck_views.png).
+The renders come from `flyaround.py --stills` (Blender), which also writes `docs/render_rear.png` for the rear mount. `render_views.py` draws an older diagnostic view (`docs/truck_render.png`, m13). A three-view silhouette drawing of one mount is in [`docs/truck_views.png`](docs/truck_views.png).
 
 - **Saddle:** an upside-down U that drops over the strut from above. Its front arm takes the screw, and its rear arm ends in a hook pocket. It carries the receiver platform.
 - **Keeper:** a flat bar that slides through the window from the front, under the strut. Its rear end goes into the saddle's hook, and its front end holds the nut.

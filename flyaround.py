@@ -9,7 +9,10 @@ you can turn in the browser (it doesn't display OBJ files).
 
 Needs Blender on the PATH (tested with 5.2). Run truck_mount.py and rear_mount.py first.
 
-Usage:  .venv/bin/python flyaround.py
+With --stills it writes docs/render_front.png and docs/render_rear.png instead: four views of each
+assembly, a quarter turn apart, at full colour (for the Printables gallery).
+
+Usage:  .venv/bin/python flyaround.py [--stills]
 """
 import json
 import subprocess
@@ -83,8 +86,14 @@ for i in range(job["frames"]):
 '''
 
 
+STILLS = {"docs/flyaround_front.gif": "docs/render_front.png", "docs/flyaround_rear.gif": "docs/render_rear.png"}
+STILL_SIZE = (960, 720)
+
+
 def main():
     from PIL import Image, ImageDraw
+    if "--stills" in sys.argv:
+        return stills()
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp) / "render.py"
         script.write_text(BLENDER_SCRIPT)
@@ -102,6 +111,28 @@ def main():
                 ims.append(im.quantize(colors=96, method=Image.Quantize.MEDIANCUT))
             ims[0].save(ROOT / gif, save_all=True, append_images=ims[1:], duration=FRAME_MS, loop=0, optimize=True)
             print(f"{gif}: {len(ims)} frames, {(ROOT / gif).stat().st_size / 1e6:.1f} MB; {stl}")
+
+
+def stills():
+    from PIL import Image, ImageDraw
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "render.py"
+        script.write_text(BLENDER_SCRIPT)
+        for obj, gif, stl, title in JOBS:
+            frames = Path(tmp) / Path(gif).stem
+            frames.mkdir()
+            job = {"obj": str(ROOT / obj), "stl": str(ROOT / stl), "frames_dir": str(frames), "frames": 4,
+                   "size": STILL_SIZE, "elevation": 25, "start": -30, "colours": COLOURS, "skip": SKIP}
+            subprocess.run(["blender", "-b", "--factory-startup", "--python", str(script), "--", json.dumps(job)],
+                           check=True, capture_output=True)
+            w, h = STILL_SIZE
+            sheet = Image.new("RGB", (2 * w, 2 * h), (245, 245, 245))
+            for k, f in enumerate(sorted(frames.glob("f*.png"))):
+                sheet.paste(Image.open(f).convert("RGB"), ((k % 2) * w, (k // 2) * h))
+            ImageDraw.Draw(sheet).text((14, 10), f"Shredlight mounts: {title} (schematic truck)", fill=(40, 40, 40))
+            out = ROOT / STILLS[gif]
+            sheet.save(out, optimize=True)
+            print(f"{out.relative_to(ROOT)}: {out.stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":
