@@ -66,7 +66,7 @@ All STLs are exported in their print orientation; slice them without rotating.
 - **Front truck saddles m21** (`out/truck/truck_mount_*_m21_saddle.stl`; m20 the same): as m19, but print them **solid (100 % infill)**,
   the same per-object override as the keepers below, or at least 5–6 perimeters. A 3D-honeycomb m19 saddle broke
   through its front arm when pushed into a post (2026-11-26), and the fracture face was mostly infill.
-- **Keepers** (`out/truck/truck_mount_*_m19_keeper.stl`, also used with m20): **standing on the keeper's upper end** (m17), screw
+- **Keepers** (`out/truck/truck_mount_*_m21_keeper.stl`, the same part as m18–m20's): **standing on the keeper's upper end** (m17), screw
   axis level, so the screw's pull and the keeper's bending run along the layers. m16 printed flat, and both keepers
   split round the nut. Supports off: the nut pocket's roof is a short flat bridge, and the screw hole has a 45° teardrop top.
   It stands 20 mm tall on about 39 × 6.5 mm, but prints fine without a brim (2026-11-23). PETG, printed **solid (100 % infill)**: select both
@@ -79,6 +79,9 @@ All STLs are exported in their print orientation; slice them without rotating.
   In PrusaSlicer's preview, drag the layer slider to 4.00 mm (with 0.2 mm layers; check the 3.80 layer still
   shows the open pocket), right-click the + and *Add pause print*. At the pause, drop a plain M4 nut in (flat,
   either way up) and resume; the next layers bridge across it. PETG.
+- **Dummy charging-port cover v6** (`out/rear/dummy_charge_cover_v6.stl`): **top face up**, as exported, so the
+  top is the clean face. A 60° chamfer under the rim's overhang and the filled notch leave supports only under
+  the port hole's roof (about 15 mm across): paint a support blocker there and it bridges. PETG.
 - **Rear light mount** (`out/rear/rear_mount_r6.stl`): receiver faces down, the shoe and its plug
   pointing up. Supports off: what overhangs is the two chamfered channel-roof bridges, the nut slot's
   ceiling and near-level round holes (the r4 shoe printed this way cleanly).

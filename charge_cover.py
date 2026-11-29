@@ -22,10 +22,11 @@ from pathlib import Path
 
 import numpy as np
 from manifold3d import CrossSection, Manifold, OpType
+from matplotlib.path import Path as MplPath
 
 import shredlight_mount as receiver
 
-VERSION = 5
+VERSION = 6
 
 # Width across the cover at distances back from its front corners (calipers, 2026-11-21)
 WIDTHS = [(0.0, 51.70), (10.0, 47.83), (20.0, 43.6), (25.0, 37.0), (30.0, 22.0)]
@@ -55,6 +56,13 @@ NOTCH_R = 2.0        # the notch's rounded inside corners (ESTIMATE)
 RING_T = 1.5         # wall round the port hole, seen where the notch exposes it (calipers, 2026-11-22)
 EDGE_R = 1.0         # the top face's outside edge is rounded (ESTIMATE)
 
+# v5 on the board (photos, 2026-11-29): it sat 1-2 mm proud of the recess, held up by the walls
+# round the port hole standing too deep, and its front (long) edge overhung the recess's front edge
+# by ~1 mm. v6 trims the dummy only: outline() stays the measured cover, which rear_mount.py uses
+# for the recess and the light bar's clearance.
+BOTTOM_TRIM = 1.5    # off the underside's walls (butterfly and port ring): v5 floated 1-2 mm
+FRONT_TRIM = 1.0     # off the front edge, all along it: v5 overhung ~1 mm
+
 # Finger recesses, mirror images, one each side. The outer wall follows the side FINGER_EDGE in
 # from the cover's edge, the front wall follows the front edge FINGER_FROM in, and the inner walls
 # run straight along the board, FINGER_GAP apart (user). Flat floors SKIN above the bottom (user),
@@ -63,6 +71,12 @@ FINGER_EDGE = 4.0    # outer wall in from the cover's side (user, 2026-11-21)
 FINGER_FROM = 3.33   # front wall in from the front edge: the thinnest wall there (calipers, 2026-11-21)
 FINGER_GAP = 17.0    # between the two recesses' inner walls (user, 2026-11-21)
 FINGER_L = 18.12     # front to back (calipers, 2026-11-21; its rounded corners make it approximate)
+FINGER_FLOOR_R = 1.5  # the walls round into the floor (user, 2026-11-29: '1mm ? 2mm ?')
+FLOOR_ANGLE = 60.0    # ... and the round's last part is straight at this, to print unsupported
+FLARE_ANGLE = 60.0    # chamfer under the top skin's overhang, from the bed, to print top face up
+                      # (45: supports along it, the bent skin tilts it; 55: supports at the front
+                      # corners, where the two faces meet in a ridge shallower than either)
+FINGER_MESH = 0.15   # the recess walls' mesh size (a level set)
 FINGER_CORNER_R = 1.5  # rounded corners of the recess, seen from above (v1-v2's 3.0 made them
                        # slots; the real one's front end is 11.77 across, user 2026-11-22)
 
@@ -137,6 +151,51 @@ def above_top():
     return m
 
 
+def floor_inset(h):
+    """How far the finger holes' walls stand in at h above their floor: a FINGER_FLOOR_R round,
+    down to where it slopes FLOOR_ANGLE from the floor, then straight at that to the floor. The
+    cover prints top face down, so the floor is a ceiling: a full round runs nearly flat into it and
+    the slicer supports it from the bed, inside the finger holes. bend_top squashes this zone toward
+    the back (to ~0.7 of its height), so 60 deg drawn is ~50 printed, above the 40 deg threshold."""
+    r, a = FINGER_FLOOR_R, np.radians(FLOOR_ANGLE)
+    h1, in1 = r * (1 - np.cos(a)), r * (1 - np.sin(a))     # where the round slopes FLOOR_ANGLE
+    h = min(max(h, 0.0), r)
+    if h < h1:
+        return in1 + (h1 - h) / np.tan(a)
+    return r - np.sqrt(r * r - (r - h) ** 2)
+
+
+class SdfGrid:
+    """A CrossSection's signed distance (positive inside) sampled on a grid, read back bilinearly."""
+    H = 0.1
+
+    def __init__(self, cs, lo, hi):
+        self.x0, self.y0 = lo
+        xs = np.arange(lo[0], hi[0] + self.H, self.H)
+        ys = np.arange(lo[1], hi[1] + self.H, self.H)
+        X, Y = np.meshgrid(xs, ys, indexing="ij")
+        P = np.column_stack([X.ravel(), Y.ravel()])
+        dist = np.full(len(P), np.inf)
+        inside = np.zeros(len(P), bool)
+        for poly in cs.to_polygons():
+            p = np.asarray(poly)
+            inside ^= MplPath(p).contains_points(P)
+            for a, b in zip(p, np.roll(p, -1, 0)):
+                ab = b - a
+                t = np.clip(((P - a) @ ab) / max(ab @ ab, 1e-12), 0.0, 1.0)
+                dist = np.minimum(dist, np.linalg.norm(P - (a + t[:, None] * ab), axis=1))
+        self.g = np.where(inside, dist, -dist).reshape(X.shape)
+        self.nx, self.ny = self.g.shape
+
+    def __call__(self, x, y):
+        fx, fy = (x - self.x0) / self.H, (y - self.y0) / self.H
+        i, j = min(max(int(fx), 0), self.nx - 2), min(max(int(fy), 0), self.ny - 2)
+        u, v = fx - i, fy - j
+        g = self.g
+        return (g[i, j] * (1 - u) * (1 - v) + g[i + 1, j] * u * (1 - v)
+                + g[i, j + 1] * (1 - u) * v + g[i + 1, j + 1] * u * v)
+
+
 def finger_recess(sign):
     """The recess on the +x side (sign 1) or the -x side (-1)."""
     if sign < 0:
@@ -164,33 +223,42 @@ def finger_recess(sign):
     shape = ((inside ^ behind) ^ rows).offset(-c, circular_segments=32).offset(c, circular_segments=32).simplify(0.01)
     if sign < 0:
         shape = shape.mirror([1, 0])
-    # Below the skin the hole fills its wing, leaving WING_WALL to the butterfly's edge and the port
-    # hole, and NOTCH_W / 2 + WING_WALL from the centreline. Through the top skin it morphs from the
-    # opening to that, in steps of STEP: the parts of the opening outside the wing retreat while the
-    # wing's interior grows in.
-    inner = NOTCH_W / 2 + WING_WALL
+    # Below the skin the hole fills its wing, leaving WING_WALL to the butterfly's edge. Its inner
+    # wall carries straight on down from the opening's, FINGER_GAP / 2 from the centreline (v6; v1-v5
+    # stood it WING_WALL off the port hole, which bowed the inner walls round the port: the real
+    # cover's don't). Through the top skin it morphs from the opening to that along one smooth wall
+    # (below).
+    inner = FINGER_GAP / 2
+    assert inner - CUP_D / 2 >= 1.0, "the wall between the port hole and the finger hole is too thin"
     side = CrossSection.square([40, 60]).translate([inner, -50])
     if sign < 0:
         side = side.mirror([1, 0])
-    wing = (body().offset(-WING_WALL, circular_segments=32) ^ side) \
-        - CrossSection.circle(CUP_D / 2 + WING_WALL, 64).translate([0, -CUP_Y])
-    floor, step, grow = -THICK + SKIN, 0.4, 8.0
-    zs = list(np.arange(0.0, -SKIN, -step)) + [-SKIN]
-    layers = [wing.simplify(0.01).extrude(-SKIN - floor).translate([0, 0, floor])]
-    for k in range(len(zs) - 1):
-        z_top, z_bot = zs[k], zs[k + 1]
-        t = -z_top / SKIN                       # 0 at the top face, toward 1 at the skin's underside
-        sec = (shape ^ wing.offset(grow * (1 - t), circular_segments=32)) + \
-            (wing ^ shape.offset(grow * t, circular_segments=32))
-        top = 1.0 if k == 0 else z_top
-        sec = sec.offset(0.05).offset(-0.05)    # merge pieces that only touch (pinched mesh edges)
-        layers.append(sec.simplify(0.01).extrude(top - z_bot).translate([0, 0, z_bot]))
-    return Manifold.batch_boolean(layers, OpType.Add)
+    wing = body().offset(-WING_WALL, circular_segments=32) ^ side
+    # One smooth wall from the top face to the floor (v6, 2026-11-29; v1-v5 stacked 0.4 mm layers,
+    # which left terraces, a vertical drop at the opening and a ledge where the slope met the wing):
+    # each depth's section blends the opening's and the wing's signed distances. The blend runs
+    # 1 - (1 - depth / SKIN)^2: it leaves the top face at once and meets the wing's walls
+    # tangentially at the skin's underside, below which the section is the wing, its walls rounding
+    # into the floor (floor_inset; the wing's distance is exact there, below the skin).
+    floor = -THICK + SKIN
+    lo = np.minimum(shape.bounds()[:2], wing.bounds()[:2]) - 1.0
+    hi = np.maximum(shape.bounds()[2:], wing.bounds()[2:]) + 1.0
+    da, db = SdfGrid(shape, lo, hi), SdfGrid(wing, lo, hi)
+
+    def sdf(x, y, z):
+        d = min(max(-z / SKIN, 0.0), 1.0)
+        b = 1.0 - (1.0 - d) ** 2
+        return (1.0 - b) * da(x, y) + b * db(x, y) - floor_inset(z - floor)
+
+    m = Manifold.level_set(sdf, [lo[0], lo[1], floor - 0.5, hi[0], hi[1], 1.5], FINGER_MESH)
+    m = m ^ Manifold.cube([100, 100, 1.0 - floor]).translate([-50, -50, floor])
+    return m.simplify(0.01)      # (unsimplified, the cover picks up pinched edges)
 
 
-def body():
+def body(with_notch=True):
     """The butterfly seen from below: the outline inset by the moat, its corners rounded, minus the
-    notch between the wings behind the port ring (rounded where it meets the ring)."""
+    notch between the wings behind the port ring (rounded where it meets the ring); with_notch=False
+    leaves the notch filled."""
     o = outline()
     ds = np.linspace(-10, DEPTH + 10, 90)
     right = [(float(half_width(np.clip(d, 0, DEPTH))) - MOAT_SIDE, -float(d)) for d in ds]
@@ -200,7 +268,8 @@ def body():
     b = o.offset(-MOAT_END, circular_segments=48) ^ sides
     ring = CrossSection.circle(CUP_D / 2 + RING_T, 64).translate([0, -CUP_Y])
     notch = CrossSection.square([NOTCH_W, DEPTH]).translate([-NOTCH_W / 2, -CUP_Y - DEPTH])
-    b = b - (notch - ring)
+    if with_notch:
+        b = b - (notch - ring)
     r = WING_CORNER_R
     b = b.offset(-r, circular_segments=32).offset(r, circular_segments=32)       # round the corners
     b = b.offset(NOTCH_R, circular_segments=32).offset(-NOTCH_R, circular_segments=32)  # and inside ones
@@ -209,15 +278,50 @@ def body():
 
 def underside_cavity():
     """The hollow underside: everything round the body, out past the outside edge, up to SKIN under
-    the top (flat here; cover() bends it down with the top)."""
-    region = outline().offset(1.0, circular_segments=48) - body()
+    the top (flat here; cover() bends it down with the top). v6 fills the notch between the wings
+    (user, 2026-11-29: printed top face up its ceiling needed supports, and the fit doesn't need it)."""
+    region = outline().offset(1.0, circular_segments=48) - body(with_notch=False)
     return region.simplify(0.01).extrude(THICK + 1 - SKIN).translate([0, 0, -THICK - 1])
+
+
+def trimmed_outline():
+    """outline() with its front edge FRONT_TRIM further back (the sides taper toward the back, so
+    the outline moved back only cuts the front)."""
+    o = outline()
+    return (o ^ o.translate([0, -FRONT_TRIM])).offset(-CORNER_R, circular_segments=32) \
+        .offset(CORNER_R, circular_segments=32).simplify(0.01)
+
+
+def moat_flare():
+    """A FLARE_ANGLE chamfer under the top skin's overhang: from the cover's edge, where it meets the
+    skin's underside, down and in until it meets the butterfly's outside wall (or the bed), so the
+    cover prints top face up without supports under the skin (user, 2026-11-29). Below it the moat
+    stays open. Built after bend_top, on the bent skin, so the slope stays FLARE_ANGLE."""
+    o = trimmed_outline()
+    filled = body(with_notch=False)
+    bot = -THICK + BOTTOM_TRIM
+    lo, hi = np.array(o.bounds()[:2]) - 1.0, np.array(o.bounds()[2:]) + 1.0
+    so = SdfGrid(o, lo, hi)                    # distance in from the cover's edge
+    k = np.tan(np.radians(FLARE_ANGLE))
+
+    def sdf(x, y, z):
+        zs = -SKIN - top_drop(min(max(y, -DEPTH), 0.0))      # the skin's underside, bent
+        return min(z - zs + k * so(x, y), zs + 0.5 - z)
+
+    m = Manifold.level_set(sdf, [lo[0], lo[1], bot - 0.5, hi[0], hi[1], 0.0], FINGER_MESH * 2)
+    m = m ^ o.offset(-0.05).extrude(THICK).translate([0, 0, bot])    # (0.05 in: flush with the
+    # cover's side it leaves slivers)
+    # the moat only: inside the butterfly are the finger holes and the port hole. 0.1 into its
+    # walls, so the two join.
+    m = m - filled.offset(-0.1).extrude(THICK + 2).translate([0, 0, bot - 1])
+    return m.simplify(0.01)
 
 
 def top_plate():
     """The cover as a flat-topped prism with the top face's outside edge rounded by EDGE_R (in
-    steps, each inset by the round at its height)."""
-    o = outline()
+    steps, each inset by the round at its height). Its front edge is FRONT_TRIM behind outline()'s
+    (the sides taper toward the back, so the outline moved back only cuts the front)."""
+    o = trimmed_outline()
     parts = [o.extrude(THICK - EDGE_R).translate([0, 0, -THICK])]
     n = 6
     for i in range(n):
@@ -247,19 +351,19 @@ def cover():
         c -= finger_recess(s)
     c -= underside_cavity()
     c -= Manifold.cylinder(THICK - SKIN + 1, CUP_D / 2, circular_segments=48).translate([0, -CUP_Y, -THICK - 1])
-    return c.simplify(0.01).refine_to_length(1.0).warp_batch(bend_top).simplify(0.001)
+    c -= Manifold.cube([100, 100, BOTTOM_TRIM + 1]).translate([-50, -80, -THICK - 1])    # v6
+    c = c.simplify(0.01).refine_to_length(1.0).warp_batch(bend_top).simplify(0.001)
+    return (c + moat_flare()).simplify(0.001)
 
 
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "out") / "rear"
     out.mkdir(parents=True, exist_ok=True)
     c = cover()
-    # Prints top face down. Bottom down, the top skin overhangs the feet all round and needs
-    # support under nearly all of it; top down, the hollow opens upward and only the back of the
-    # curved top (up to ~3.4 mm off the bed) needs a little (slice_check.py, 2026-11-21).
-    top_down = c.mirror([0, 0, 1])
-    lo = np.array(top_down.bounding_box())[:3]
-    receiver.write_stl(top_down.translate(list(-lo)), out / f"dummy_charge_cover_v{VERSION}.stl")
+    # Prints top face up (v6, 2026-11-29: the top is what shows, and top face down left it marred;
+    # v1-v5 printed top face down). moat_flare() keeps the top skin from overhanging the moat.
+    lo = np.array(c.bounding_box())[:3]
+    receiver.write_stl(c.translate(list(-lo)), out / f"dummy_charge_cover_v{VERSION}.stl")
     lo, hi = np.array(c.bounding_box()).reshape(2, 3)
     print(f"dummy cover v{VERSION}: {hi[0] - lo[0]:.1f} x {hi[1] - lo[1]:.1f} x {hi[2] - lo[2]:.1f} mm, "
           f"{c.volume() / 1000:.1f} cm^3")

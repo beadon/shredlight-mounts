@@ -6,20 +6,20 @@ male side of the connection: the light lies on the receiver's face, and its moun
 from the slot's open end (the end the lens points to), hugging the underside of the lip until the
 barbs snap over it.
 
-**Status: v1.3** (2026-11-27). Every part in the release is printed and fitted on the board: the receiver (v7), the front truck clamps (m19, both sides: m14 broke in PLA, so they now have a backbone, an anti-rattle fin and a stronger keeper) and the rear light mount (r7: a split shoe in the rear truck's oval hole, a lower part under the hole's lip with a nut sealed inside it and an upper part that carries the lights; very stable, and the charging-port cover still comes out between the lights). The [v1.3 release](https://github.com/beadon/shredlight-mounts/releases/tag/v1.3) has the STLs to print. The version history of each part is in the roadmap below.
+**Status: v1.4** (2026-11-29). Every part in the release is printed and fitted on the board: the receiver (v7), the front truck clamps (m21, both sides: a thicker front arm, and the saddle's chamfers now sit flush on the strut) and the rear light mount (r7: a split shoe in the rear truck's oval hole, a lower part under the hole's lip with a nut sealed inside it and an upper part that carries the lights; very stable, and the charging-port cover still comes out between the lights). The [v1.4 release](https://github.com/beadon/shredlight-mounts/releases/tag/v1.4) has the STLs to print, and a printable stand-in for the charging-port cover. The version history of each part is in the roadmap below.
 
 ## See it mounted
 
 The lights (blue boxes) on their mounts (red), on **schematic** trucks: only the parts the mounts
 touch are measured; the rest are placeholder shapes.
 
-| Front truck (m19) | Rear truck (r7) |
+| Front truck (m21) | Rear truck (r7) |
 |---|---|
 | ![Fly-around of the front truck mounts](docs/flyaround_front.gif) | ![Fly-around of the rear light mount](docs/flyaround_rear.gif) |
-| [Turn it in your browser](out/truck/assembly_m19_view.stl) | [Turn it in your browser](out/rear/rear_assembly_r7_view.stl) |
+| [Turn it in your browser](out/truck/assembly_m21_view.stl) | [Turn it in your browser](out/rear/rear_assembly_r7_view.stl) |
 
 The browser links open GitHub's 3D viewer (drag to turn, scroll to zoom). For colours and separate
-parts, open `out/truck/assembly_m19.obj` or `out/rear/rear_assembly_r7.obj` in Blender.
+parts, open `out/truck/assembly_m21.obj` or `out/rear/rear_assembly_r7.obj` in Blender.
 
 ## Where the files are
 
@@ -28,8 +28,8 @@ Ready-to-slice STLs, each exported in its print orientation (see [PRINT_SETTINGS
 | Folder | What |
 |---|---|
 | [`out/`](out) | The Shredlight mount itself (the receiver the light clips into), left and right, every fit version: `shredlight_mount_{left,right}_v1`…`v7`. **v7 is the mount to print.** |
-| [`out/truck/`](out/truck) | Front truck clamps: saddle and keeper per side, m6–**m19** (current; printed and fitted 2026-11-24), **m20** (built, not printed: a thicker front arm after an impact broke m19), **m21** (built, not yet printed: m20 with the saddle's chamfers matched to the strut), plus `assembly_m*.obj` for Blender. |
-| [`out/rear/`](out/rear) | Rear light mount: **r7** (current; printed and fitted 2026-11-27: a split shoe), `rear_mount_r7.stl` and `rear_lower_r7.stl`, the bar-less `rear_shoe_test_r7.stl`, and `rear_assembly_r7.obj` for Blender; r5 and r6 (one part, superseded); `dummy_charge_cover_v5.stl`, a stand-in for the charging-port cover. |
+| [`out/truck/`](out/truck) | Front truck clamps: saddle and keeper per side, m6–m19, m20 (built, not printed: a thicker front arm after an impact broke m19), **m21** (current; printed and fitted on both sides 2026-11-29: m20 with the saddle's chamfers matched to the strut), plus `assembly_m*.obj` for Blender. |
+| [`out/rear/`](out/rear) | Rear light mount: **r7** (current; printed and fitted 2026-11-27: a split shoe), `rear_mount_r7.stl` and `rear_lower_r7.stl`, the bar-less `rear_shoe_test_r7.stl`, and `rear_assembly_r7.obj` for Blender; r5 and r6 (one part, superseded); `dummy_charge_cover_v6.stl`, a stand-in for the charging-port cover. |
 
 Older versions are in the git history. The `*_art` engraved saddles aren't in the repo: the artwork
 isn't GPL (see [art/NOTICE.md](art/NOTICE.md)), so `truck_mount.py` builds them locally only.
@@ -74,7 +74,7 @@ Keep the corners at the top of the slot sharp. v6 rounded them, and the light lo
 
 v2 and v4 both spread about 1 mm, which puts the SL-300's upper tongue at about 14 mm. v5 leaves about 0.5 mm of clearance around it.
 
-## Truck mount (Radium Mach One S): m19
+## Truck mount (Radium Mach One S): m21
 
 A two-part clamp holds the v7 receiver on the truck. The Mach One S hanger has no mounting holes, so the clamp grips a strut directly: the diagonal "rake" above each triangular window in the hanger plate. Left and right are mirror images, one per strut.
 
@@ -94,11 +94,11 @@ The renders come from `render_views.py`. A three-view silhouette drawing of one 
   - **prints on its upper end**, with the screw axis level, so the screw's pull and the keeper's bending run along the layers instead of across them. The keeper's screw hole has a 45° teardrop peak so it prints without support.
   
   The screw head now sits 1.2 mm higher in the front arm, with more arm under it. The light's position is unchanged. m17 keepers don't fit m16 saddles, and the other way round. A second nut, or a nut slot in the saddle, is left until m17's changes have been tested.
-- **Chamfers that fit (m21, built, not yet printed):** fitted on the truck, the saddle left a wedge-shaped gap over each of the strut's two skyward-face chamfers. m1–m20 modelled those chamfers at only ~15° (1.5 mm deep over 5.5 mm front to back), a guess kept shallow so they couldn't bind. So the saddle's front arm only touched the strut's chamfer at its edge, and a rearward hit loaded the arm along that edge: the line m19's arm sheared along. Test strips at 20–40° (`chamfer_gauge.py`) settled it: the **40°** strip is a perfect fit. m21 is m20 with those chamfers at 40° (`TOP_CHAMFER_ANGLE`, 4.6 mm deep), so the saddle bears on the whole chamfer face; it adds about 0.57 cm³ to each saddle, in the two gaps. Everything else (keeper, screw, receiver position, supports) is unchanged from m20, so m17–m20 keepers fit. Print the saddle solid, like m20.
+- **Chamfers that fit (m21, printed and fitted on both sides 2026-11-29: flush, no gap, a tight fit):** fitted on the truck, the saddle left a wedge-shaped gap over each of the strut's two skyward-face chamfers. m1–m20 modelled those chamfers at only ~15° (1.5 mm deep over 5.5 mm front to back), a guess kept shallow so they couldn't bind. So the saddle's front arm only touched the strut's chamfer at its edge, and a rearward hit loaded the arm along that edge: the line m19's arm sheared along. Test strips at 20–40° (`chamfer_gauge.py`) settled it: the **40°** strip is a perfect fit. m21 is m20 with those chamfers at 40° (`TOP_CHAMFER_ANGLE`, 4.6 mm deep), so the saddle bears on the whole chamfer face; it adds about 0.57 cm³ to each saddle, in the two gaps. Everything else (keeper, screw, receiver position, supports) is unchanged from m20, so m17–m20 keepers fit. Print the saddle solid, like m20.
 
   ![m20 vs m21, cut across the strut: m20 leaves a wedge gap over each chamfer, m21 sits flush](docs/m21_chamfer.png)
 
-- **Thicker front arm (m20, built, not yet printed):** the right m19, with no light fitted, was pushed nose-first into a post and broke with fairly little force. The saddle's front arm sheared off straight across about 30 layers, along the line of the strut's top front chamfer: a hit on the receiver shoves the saddle toward the tail, and the strut's chamfer corner bears on the inside of the front arm like a blade. That arm was only 3 mm thick outside the screw (`CHEEK`), and the screw head's bore takes most of the rest where the screw passes. m20 makes the arm 5 mm thicker toward the nose (`CHEEK` 3 → 8), which gives the shear line about 1.5× the area (289 → 446 mm²). The keeper is unchanged (`KEEPER_CHEEK` keeps its front end where it was), so m17–m19 keepers fit, and the light's position is unchanged. The broken saddle was 3D honeycomb infill, so the fracture face was mostly air: **print the m20 saddle solid**, like the keepers (see [PRINT_SETTINGS.md](PRINT_SETTINGS.md)).
+- **Thicker front arm (m20, built; printed as m21):** the right m19, with no light fitted, was pushed nose-first into a post and broke with fairly little force. The saddle's front arm sheared off straight across about 30 layers, along the line of the strut's top front chamfer: a hit on the receiver shoves the saddle toward the tail, and the strut's chamfer corner bears on the inside of the front arm like a blade. That arm was only 3 mm thick outside the screw (`CHEEK`), and the screw head's bore takes most of the rest where the screw passes. m20 makes the arm 5 mm thicker toward the nose (`CHEEK` 3 → 8), which gives the shear line about 1.5× the area (289 → 446 mm²). The keeper is unchanged (`KEEPER_CHEEK` keeps its front end where it was), so m17–m19 keepers fit, and the light's position is unchanged. The broken saddle was 3D honeycomb infill, so the fracture face was mostly air: **print the m20 saddle solid**, like the keepers (see [PRINT_SETTINGS.md](PRINT_SETTINGS.md)).
 
   ![m19 vs m20, cut across the strut through the screw and 10 mm beside it. Blue: the line the m19 arm sheared along](docs/m20_front_arm.png)
 - **Longer front arm (m18):** the keeper clamps on the strut and has never closed the 3 mm parting gap under the saddle's front arm, in any version. So m18 extends the front arm 2 mm further down over the keeper's front end (`FRONT_ARM_DROP`), leaving 1 mm. An impact that bends the keeper's nut end up now meets the arm after 1 mm instead of 3. Only the arm in front of the plate grows, so the strut's chamfer corners stay open. The keeper (m17's) still slides straight in, and the light's position is unchanged.
@@ -124,12 +124,12 @@ Files are in [`out/truck/`](out/truck):
 
 | File | What it is |
 |---|---|
-| `truck_mount_{left,right}_m19_saddle.stl` | Print receiver-face down, so the lip and barbs are on the bed, as for v7. m9 is designed to need little or no support: the flange channel's roof is chamfered at 45° up to a ~15 mm bridge (m12), and the only other real overhang is the short hook lip at the top. Slice it without supports first and check the preview. |
-| `truck_mount_{left,right}_m19_keeper.stl` | Prints **standing on its upper end** with no supports (m17; m16 printed flat top down, m1–m15 nut pocket down), so the screw's pull runs along the layers. The footprint is small (about 39 × 6.5 mm, 20 mm tall), but it prints fine without a brim. The pocket takes a plain M4 nut (6.9 mm across flats, 3.2 mm thick). |
+| `truck_mount_{left,right}_m21_saddle.stl` | Print receiver-face down, so the lip and barbs are on the bed, as for v7. m9 is designed to need little or no support: the flange channel's roof is chamfered at 45° up to a ~15 mm bridge (m12), and the only other real overhang is the short hook lip at the top. Slice it without supports first and check the preview. |
+| `truck_mount_{left,right}_m21_keeper.stl` | Prints **standing on its upper end** with no supports (m17; m16 printed flat top down, m1–m15 nut pocket down), so the screw's pull runs along the layers. The footprint is small (about 39 × 6.5 mm, 20 mm tall), but it prints fine without a brim. The pocket takes a plain M4 nut (6.9 mm across flats, 3.2 mm thick). |
 | `chamfer_gauge_20.stl` … `chamfer_gauge_40.stl`, `chamfer_gauges_all.stl` | **Test strips** (`chamfer_gauge.py`): 5 mm slices of the saddle's channel with the strut's skyward chamfers at 20–40° (the angle is raised on each). m1–m20 model those chamfers at only ~15° (1.5 mm deep, unmeasured), which leaves a wedge gap between the saddle and the strut. Push each strip down onto the strut from the sky side; the one that sits with no gap is the angle for the next saddle. Print flat, label up, no supports. |
-| `assembly_m19.obj` (coloured, named parts, with a light-sized placeholder) and `assembly_m19_*.stl` | Both mounts on a **schematic** hanger, in mounted positions, for checking in Blender. Only the struts' cross-section is measured; the beam and pivot block are placeholder boxes. Not for printing. |
+| `assembly_m21.obj` (coloured, named parts, with a light-sized placeholder) and `assembly_m21_*.stl` | Both mounts on a **schematic** hanger, in mounted positions, for checking in Blender. Only the struts' cross-section is measured; the beam and pivot block are placeholder boxes. Not for printing. |
 
-**Engraved artwork (optional):** if `art/source.png` exists, `truck_mount.py` also writes `truck_mount_{left,right}_m19_saddle_art.stl` (and `assembly_m19_art.obj`), with the picture recessed 0.6 mm into the pedestal's tail-facing wall. Each groove's upper side slopes down 45° into the wall instead of being a flat little ceiling, so the engraving needs no supports (m14; m12's grooves drew supports onto the picture). The wall is the flat, roughly 28 mm square side you see from behind the board. `artwork.py` turns the picture into black-and-white ink with every line at least 0.4 mm wide, so a 0.4 mm nozzle can cut it. It's turned to fit the tipped wall as large as it can (about 21 mm) and mirrored on the left mount. The settings are in `ART` in `truck_mount.py`. The `*_art` files are gitignored, and the artwork in `art/` is not GPL (see [its notice](art/NOTICE.md)).
+**Engraved artwork (optional):** if `art/source.png` exists, `truck_mount.py` also writes `truck_mount_{left,right}_m21_saddle_art.stl` (and `assembly_m21_art.obj`), with the picture recessed 0.6 mm into the pedestal's tail-facing wall. Each groove's upper side slopes down 45° into the wall instead of being a flat little ceiling, so the engraving needs no supports (m14; m12's grooves drew supports onto the picture). The wall is the flat, roughly 28 mm square side you see from behind the board. `artwork.py` turns the picture into black-and-white ink with every line at least 0.4 mm wide, so a 0.4 mm nozzle can cut it. It's turned to fit the tipped wall as large as it can (about 21 mm) and mirrored on the left mount. The settings are in `ART` in `truck_mount.py`. The `*_art` files are gitignored, and the artwork in `art/` is not GPL (see [its notice](art/NOTICE.md)).
 
 Truck reference photos are in [`docs/reference/truck/`](docs/reference/truck).
 
@@ -187,7 +187,7 @@ threadlocker.
 | `rear_shoe_test_vnose.stl` | **Test part:** the r6 shoe on its own (no light bar) with a V-block nose on the plug (`NOSE_RELIEF`, see below). Prints like `rear_mount_r6.stl`, top face down, no supports. |
 | `rear_shoe_test_vnose_ribs.stl` | **Test part:** the same, plus four crush ribs up the plug's sides (`RIB_*`). Prints the same way. |
 | `rear_assembly_r7.obj` (r7), `rear_assembly_r6.obj` (r6) | The mount, screw and charging-port cover on a **schematic** rear truck for Blender. Only hole A, the step to the charging port, the port's position, the cover (5.5 mm behind hole A's rear edge), the motors' diameter and the bar's height are measured. |
-| `dummy_charge_cover_v5.stl` | A printable stand-in for the rubber charging-port cover (`charge_cover.py`), measured with calipers: for test-fitting in the recess and for designing the light bar around it. v4 fitted the recess but was slightly loose round the port; v5 makes the port hole 0.2 mm smaller (14.78 mm). Exported **top face down**: the hollow underside opens upward, supports reach up to about 6 mm, under the curved top and inside the finger holes. |
+| `dummy_charge_cover_v6.stl` | A printable stand-in for the rubber charging-port cover (`charge_cover.py`), measured with calipers: for test-fitting in the recess and for designing the light bar around it. v4 fitted the recess but was slightly loose round the port; v5 made the port hole 0.2 mm smaller (14.78 mm). v5 sat 1–2 mm proud and overhung the recess's front edge by ~1 mm, so v6 is 1.5 mm shorter underneath and 1 mm shorter at the front. Its finger holes descend in one smooth wall from the top face (v5's were stepped), with straight inner walls and a 1.5 mm round into the floor. Exported **top face up**, so the top is the clean face: a 60° chamfer under the rim and the notch between the wings filled in leave supports only under the port hole's roof (a support blocker there lets it bridge). It stays in place cleanly (2026-11-29). |
 
 **r5's problem, fixed in r6: the light bar blocked the charging-port cover.** The
 cover fills the recess around the port (51.7 mm wide at the front, 31.65 deep, 12.4 thick) and comes
@@ -396,6 +396,7 @@ clamp path (head, front arm, keeper, nut), or it will lose preload faster.
 - [x] Truck mount m17 (plain-nut pocket under a 3 mm ceiling, a nut block with 3 mm walls, keeper printed on its end): carried into m18
 - [x] Truck mount m18 (m17 with the saddle's front arm 2 mm longer, 1 mm over the keeper): keepers printed solid, no brim; fitted on both sides and very sturdy (2026-11-23). Carried into m19
 - [x] Dummy charging-port cover v5 (`charge_cover.py`): v4 fitted the recess; v5's port hole is 0.2 mm tighter
+- [x] Dummy charging-port cover v6: sits flush (1.5 mm off the bottom, 1 mm off the front), smooth finger holes, prints top face up with supports only under the port hole (2026-11-29)
 - [x] Rear mount r6 (receivers 56 mm apart so the charging-port cover lifts out between the lights; a solid 45° nose slope under the lights with the air tunnels kept open; Le Mans stripes on top and raked slashes on the sides): printed and fitted (2026-11-24)
 - [x] Truck mount m19 (m18 plus the same racing stripes, rails 0.6 mm thicker): printed and fitted on both sides (2026-11-24)
 - [x] **v1.2** (2026-11-24; the v1.1 tag was cut before r6 was confirmed, so it has no release): receiver v7, front truck clamps m19, rear light mount r6
@@ -404,11 +405,13 @@ clamp path (head, front arm, keeper, nut), or it will lose preload faster.
 - [x] m19 right, with no light, pushed nose-first into a post: the saddle's front arm sheared off along the strut's chamfer line (2026-11-26)
 - [x] Truck mount m20 (front arm 5 mm thicker toward the nose): built; superseded by m21 before printing
 - [x] Chamfer test strips (`chamfer_gauge.py`), 20–40°: the strut's skyward chamfers are 40°, not ~15° (2026-11-28)
-- [ ] Truck mount m21 (m20 with the saddle's chamfers at 40°, flush on the strut): print the saddles solid and repeat the push test
+- [x] Truck mount m21 (m20 with the saddle's chamfers at 40°, flush on the strut): saddles printed solid, with solid keepers; fitted on both sides, flush with no gap and a tight fit (2026-11-29)
+- [x] Rear mount r7 with the light bar (`rear_mount_r7.stl`) printed and fitted on the lower part from the test: a very solid attachment (2026-11-29)
 - [x] Rear mount r7 (split shoe: a lower part under the lip, pulled up by one M4 square to the surface, a 45° ramp that pushes it home and the V-nose forward, the nut sealed in at a print pause): five lower parts to get the space under the lip, the hole's real size and the fitting right; the final one is easy to fit and very stable (2026-11-27)
 - [x] **v1.3** (2026-11-27): receiver v7, front truck clamps m19, rear light mount r7
+- [x] **v1.4** (2026-11-29): receiver v7, front truck clamps m21, rear light mount r7, dummy charging-port cover v6
 - [ ] Ride r7, and check the lower part and its nut pocket for cracks
-- [ ] Later candidates, after m19 is ridden: a second nut, a nut slot in the saddle, other ways of holding the keeper
+- [ ] Later candidates, after m21 is ridden: a second nut, a nut slot in the saddle, other ways of holding the keeper
 
 ## License
 
