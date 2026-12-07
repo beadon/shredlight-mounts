@@ -36,6 +36,7 @@ GAPS = (12.5, 13.0, 13.5, 14.0)   # barb tip to tip, mm; v7 is 12.0, the upper s
 SPACING = 45.0                     # centre to centre on the combined plate
 TEXT_H = 4.0                       # gap engraved on the backbone's back face
 TEXT_D = 0.6
+CUT_INSET = 0.05                   # back cut this far inside the backbone's back face
 TEXT_Y = 14.0                      # its centre this far from the receiver's closed (tail) end
 
 
@@ -50,7 +51,9 @@ def receiver_section(saddle, rrot, roff):
     hit = (local ^ probe)
     zs = np.asarray(hit.to_mesh().vert_properties)[:, 2]
     roof = zs[zs < gap - 0.01].max()                  # top of the solid under the channel's centre
-    z0 = roof - t.BACKBONE_BRIDGE
+    # The backbone's own back face lies exactly on roof - BACKBONE_BRIDGE; cutting on that plane
+    # leaves zero-area slivers a slicer then 'repairs', so cut CUT_INSET inside the solid.
+    z0 = roof - t.BACKBONE_BRIDGE + CUT_INSET
     x0, x1 = lo[0] - t.RAIL_EXTRA - 0.01, hi[0] + t.RAIL_EXTRA + 0.01
     keep = Manifold.cube([x1 - x0, hi[1] - lo[1], hi[2] - z0 + 0.01]).translate([x0, lo[1], z0])
     return local ^ keep, z0
@@ -91,6 +94,7 @@ def main():
     for i, gap in enumerate(GAPS):
         m = gauge(gap)
         assert len(m.decompose()) == 1, f"gauge {gap} is not one piece"
+        assert t.check_mesh(m, f"barb_gauge_{gap:g}") == (0, 0), "mesh a slicer would repair"
         receiver.write_stl(m, out / f"barb_gauge_{gap:g}.stl")
         lo, hi = np.array(m.bounding_box()).reshape(2, 3)
         each = (14.5 - gap) / 2
