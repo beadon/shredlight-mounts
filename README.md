@@ -53,6 +53,20 @@ yet. What a web search found (2026-11-29):
   roll each light 45° outboard close to the strut, and the rear bar holds two lights 56 mm apart with
   the charging-port cover lifting out between them, all checked against an SL-300-sized body only.
 
+**First ride (2026-12-06):** two SL-1000s rode on m21 front saddles printed in PETG at 100% infill.
+They snap in, but very tightly side to side. On the saddle, the thick rails and the block behind
+them hold the arms rigid, so the barbs can't flex out of the light's way. A metal bracket springs
+back; PETG is strained a little on every insert. The SL-1000 has a metal case and weighs 123 g,
+about 2.5 times an SL-300. A hard bump tore the 1.6 mm front lip off both saddles in one flat
+piece, along the first layers, because the saddle prints lip-down. Both lights were damaged.
+[Photos](docs/reference/sl1000/2026-12-06/). Next steps:
+
+- `barb_gauge.py` writes four test pieces (`out/barb_gauge/`) cut from the real m21 saddle: lip,
+  thickened rails and the block behind them, with the gap between the barb tips widened to 12.5,
+  13, 13.5 and 14 mm (v7: 12). Print them like the saddle (lip down, 100% infill) and use the
+  smallest gap an SL-1000 goes into without forcing that still latches.
+- For the heavier light, a saddle that carries the stock SL-1000 metal clip instead of a printed lip.
+
 To check one: snap it into a printed v7 receiver, then fit it on the truck and look at the
 clearances. Measurements of its body (length, width, height, and how far it stands out past the
 flange) would let the light placeholder in `truck_mount.py` and `rear_mount.py` check the clearances
