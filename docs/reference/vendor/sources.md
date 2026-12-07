@@ -34,3 +34,25 @@ Source URL: not recorded.
 > of the product with such substrates.
 
 Source URL: https://datasheets.tdx.henkel.com/LOCTITE-243-SG-en_GL.pdf (downloaded 2026-11-21).
+
+## SL-1000+ Bottom Tray Kit (Shredlights replacement part)
+
+© Shredlights. Recorded 2026-12-07. The Shredlights pages refused automated requests that day
+(HTTP 429), so these lines are quoted from search-engine summaries of the listed pages, not from
+the pages as read directly. Check the live listing before ordering.
+
+> compatible with all SL-1000 lights [...] includes everything needed to install on existing lights
+
+> new all-plastic S-LOCK [...] easier to install and remove lights from the mounts [...] stronger
+> mounting compared to the previous SL-1000 design
+
+- Product page: https://shredlights.com/products/sl-1000-bottom-tray-kit-1
+- Listed in https://shredlights.com/collections/replacement-parts at a sale price of $4.99.
+- Amazon listing (https://www.amazon.com/Shredlights-SL-1000-Bottom-Tray-Kit/dp/B0G3MYHSJK)
+  gives the contents as one S-LOCK bottom tray, six Phillips head screws, six rattle pads and one
+  installation tool. No O-ring is listed; the light's tail O-ring (0.98 mm cord, measured
+  2026-12-06) seals between this tray and the metal body.
+- The same tray kit is offered as an upgrade for the original SL-1000 on the SL-1000+ page,
+  https://shredlights.com/products/sl-1000-single-pack-1.
+- A search of Printables, Thingiverse, MakerWorld, StlFinder, Reddit and esk8.news on 2026-12-07
+  found no 3D-printed version of this tray.

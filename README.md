@@ -67,6 +67,17 @@ piece, along the first layers, because the saddle prints lip-down. Both lights w
   smallest gap an SL-1000 goes into without forcing that still latches.
 - For the heavier light, a saddle that carries the stock SL-1000 metal clip instead of a printed lip.
 
+**If an SL-1000 is damaged:** in that crash one light's plastic bottom tray (the shell under the
+light that carries the S-LOCK latch) broke off across its two tail screws, leaving the battery end
+open. Its thin black O-ring (0.98 mm cord) seals between that tray and the metal body. The tray is
+too intricate to print well, and its latch is what the receiver holds, so replace it rather than
+print it. Shredlights sells it as the **SL-1000+ Bottom Tray Kit**, listed as fitting all SL-1000
+lights: the tray, six screws, six rattle pads and a tool. The O-ring isn't listed, so keep the old
+one. A search on 2026-12-07 found no printed version anywhere. The newer tray is described as
+easier to put into and take out of mounts, so a light with it may fit the barbs differently from
+an original SL-1000. Until it's fixed, don't ride a light with an open tray: it isn't sealed.
+Details and links: [vendor sources](docs/reference/vendor/sources.md#sl-1000-bottom-tray-kit-shredlights-replacement-part).
+
 To check one: snap it into a printed v7 receiver, then fit it on the truck and look at the
 clearances. Measurements of its body (length, width, height, and how far it stands out past the
 flange) would let the light placeholder in `truck_mount.py` and `rear_mount.py` check the clearances
@@ -460,4 +471,4 @@ clamp path (head, front arm, keeper, nut), or it will lose preload faster.
 
 ## License
 
-[GPL-3.0](LICENSE), except `docs/reference/vendor/`, which is © Radium Performance and, in `henkel/`, © Henkel (see its [notice](docs/reference/vendor/NOTICE.md)), and `art/`, which is Calvin and Hobbes © Bill Watterson (see its [notice](art/NOTICE.md)). Shredlights is a trademark of its owner. This project is not affiliated with or endorsed by them.
+[GPL-3.0](LICENSE), except `docs/reference/vendor/`, which is © Radium Performance, in `henkel/` © Henkel, and in the Shredlights quotations © Shredlights (see its [notice](docs/reference/vendor/NOTICE.md)), and `art/`, which is Calvin and Hobbes © Bill Watterson (see its [notice](art/NOTICE.md)). Shredlights is a trademark of its owner. This project is not affiliated with or endorsed by them.
