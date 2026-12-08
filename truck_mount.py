@@ -33,7 +33,7 @@ from manifold3d import CrossSection, FillRule, Manifold, OpType
 
 import shredlight_mount as receiver
 
-VERSION = 23  # m23: m22 with the platform 19.6 mm forward and a tail support (SL-1000)
+VERSION = 24  # m24: m23 with a floor just under the flange gap instead of the deep gabled channel
 
 # --- Truck (measured by calipers unless noted) ---
 PLATE_T = 21.8       # hanger plate thickness, front to back (21.81 caliper, front truck, 2026-11-13)
@@ -115,6 +115,16 @@ CHANNEL_CHAMFER = 6.0  # m12: 45 deg chamfers this tall up from each rail into t
 # (PLA, after a couple of rides), and its lower rail's rear corner wore against the axle beam.
 BACKBONE = True      # solid block behind the whole receiver, rail to rail and end to end
 BACKBONE_BRIDGE = 3.0  # backbone material over the channel roof's flat bridge
+# m24 (2026-12-07): m12-m23's gabled channel left a cavity ~15 mm deep under the lip (10 mm more than the
+# flange gap). The metal bracket's pocket is closed by the deck just behind the flange, which stops the
+# light rocking; the deep cavity let the flange tip, the same lever that tore the lips. m24 puts a flat
+# floor FLOOR_CLEAR beyond the light's mounting tongue. As printed (face down) it is a ~27 mm bridge about
+# 7 mm up, and a sag would rub the flange: check the light's fit on the first print. The backbone keeps its
+# m23 depth (it is still sized from the clamp's roof), so the platform is as stiff as before.
+CHANNEL_FLOOR = True
+TONGUE_DEPTH = 6.1   # the SL-1000's mounting tongue: light's underside to the flange's far face (user, caliper)
+FLOOR_CLEAR = 0.3    # floor this far beyond the tongue, so 6.4 mm below the face: 0.16 mm into v7/v8's flange
+                     # gap, which was copied from the metal bracket (4.76 + FIT) and is deeper than needed
 BACKBONE_ROOT = 6.0  # extra depth where the backbone leaves the pedestal, tapering to 0 at the nose
 RAIL_EXTRA = 1.5 + 0.6  # each rail thickened outward by this much, full length, up to the face
                      # (m15-m18: 1.5; m19 adds the racing stripes' depth, so they cut into added material)
@@ -427,6 +437,12 @@ def backbone_local(roof, root_y):
     return slab + (root + nose).hull()
 
 
+def floor_z():
+    """m24: the channel floor's height in the receiver's frame (z = 0 at the back of v8's flange gap)."""
+    _, _, hi = receiver_body()
+    return hi[2] - (TONGUE_DEPTH + FLOOR_CLEAR)
+
+
 def tail_support_local(roof):
     """m23, in the receiver's frame: a solid block behind the receiver's closed end, TAIL_SUPPORT long,
     its top flush with the receiver's face (the SL-1000's underside is flat and flush to the tail),
@@ -526,22 +542,28 @@ def right_parts():
         if not dip.is_empty():
             roof = float(((np.asarray(dip.to_mesh().vert_properties)[:, :3] - roff) @ rrot[:, 2]).max())
         assert roof < gap, "saddle reaches into the flange gap"
-        channel = place(Manifold.cube([2 * inner, ch_len, gap - roof]).translate(
-            [-inner, ch_y0, roof]), rrot, roff)
-        # Roof raised as a flat-topped gable: 45 deg chamfers up from each rail, then a short
-        # bridge. As printed (face down) the chamfers are 45 deg walls that need no support.
-        c = CHANNEL_CHAMFER
-        span = ch_len
-        gable = (Manifold.cube([2 * inner, span, 0.01]).translate([-inner, ch_y0, roof])
-                 + Manifold.cube([2 * (inner - c), span, 0.01]).translate([-inner + c, ch_y0, roof - c])).hull()
-        channel += place(gable, rrot, roff)
+        # m24: the channel's floor sits just under the flange gap; m12-m23 used the clamp's roof
+        # plus a gable, a far deeper cavity.
+        floor = floor_z() if CHANNEL_FLOOR else roof
+        channel = place(Manifold.cube([2 * inner, ch_len, gap - floor]).translate(
+            [-inner, ch_y0, floor]), rrot, roff)
+        if not CHANNEL_FLOOR:
+            # Roof raised as a flat-topped gable: 45 deg chamfers up from each rail, then a short
+            # bridge. As printed (face down) the chamfers are 45 deg walls that need no support.
+            c = CHANNEL_CHAMFER
+            span = ch_len
+            gable = (Manifold.cube([2 * inner, span, 0.01]).translate([-inner, ch_y0, roof])
+                     + Manifold.cube([2 * (inner - c), span, 0.01]).translate([-inner + c, ch_y0, roof - c])).hull()
+            channel += place(gable, rrot, roff)
         # Inside the platform's outline the pedestal stops at the channel roof: the lip, slot,
         # barbs and rails come from v7 alone, unchanged.
         if BACKBONE:
             webs += place(backbone_local(roof, ys.max() + PEDESTAL_MARGIN), rrot, roff) \
                 - place(pedestal_voids_local(), rot)
-        webs -= place(Manifold.cube([hi[0] - lo[0], hi[1] - lo[1], hi[2] + 1 - roof]).translate(
-            [lo[0], lo[1], roof]), rrot, roff)
+        # 0.01 mm in from the receiver's sides: flush with them, m24's raised floor left a pinched edge.
+        e = 0.01 if CHANNEL_FLOOR else 0.0
+        webs -= place(Manifold.cube([hi[0] - lo[0] - 2 * e, hi[1] - lo[1], hi[2] + 1 - floor]).translate(
+            [lo[0] + e, lo[1], floor]), rrot, roff)
         if TAIL_SUPPORT:
             # Trimmed BEAM_CLEAR off the (schematic) axle beam at any depth, not only near the face
             # as beam_keepout does: the support is deeper than the old receiver end there.
@@ -807,7 +829,9 @@ def check_receiver_unchanged(saddle, rrot, roff):
     for the clamp may reach into it. m9's first build filled the slot this way."""
     body, lo, hi = receiver_body()
     local = saddle.translate(list(-roff)).transform(np.column_stack([np.linalg.inv(rrot), [0, 0, 0]]))
-    zone = Manifold.cube([hi[0] - lo[0], hi[1] - lo[1], hi[2] + 0.001]).translate([lo[0], lo[1], 0])
+    # m24: the floor rises slightly into the old flange gap, so compare from the floor up.
+    z0 = max(0.0, floor_z()) + 0.001 if CHANNEL_FLOOR else 0.0
+    zone = Manifold.cube([hi[0] - lo[0], hi[1] - lo[1], hi[2] + 0.001 - z0]).translate([lo[0], lo[1], z0])
     diff = ((local ^ zone) - body).volume() + ((body ^ zone) - local).volume()
     if diff > 0.01:
         raise RuntimeError(f"receiver differs from v{receiver.CURRENT} by {diff:.2f} mm^3")
@@ -840,6 +864,8 @@ def main():
         scene[f"{side}_keeper"] = (keeper.translate(list(shift)), "keeper")
         scene[f"{side}_light_placeholder"] = (light_envelope(srot, off).translate(list(shift)), "light_placeholder")
         # Print orientations: saddle receiver-face down, keeper on its end.
+        if check_mesh(saddle, f"{tag} saddle") != (0, 0):   # m24: the plain saddle was never checked
+            raise RuntimeError(f"{tag} saddle mesh has defects")
         receiver.write_stl(face_down(saddle, srot[:, 2]), out / f"{tag}_saddle.stl")
         kl = keeper_local() if side == "right" else keeper_local().mirror([1, 0, 0])
         # m17: on its upper end (where the nut block runs out), screw axis level, so the screw's pull
