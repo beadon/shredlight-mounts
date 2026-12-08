@@ -49,7 +49,7 @@ import charge_cover as cc
 import shredlight_mount as receiver
 import truck_mount as tm
 
-VERSION = 7
+VERSION = 8  # r8: r7 on receiver v8 (barb gap 12.0 -> 12.5 mm)
 
 # --- Hole A, in the hanger pocket (user's measurements, 2026-11-15) ---
 SURFACE_TILT = 30.0  # surface round the hole: tipped 30 deg from flat, facing the nose (inclinometer)

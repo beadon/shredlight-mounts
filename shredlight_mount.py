@@ -72,7 +72,13 @@ VERSIONS = {
     # estimates so the light seats fully before it latches). WINNER: snaps in, very
     # secure, and only releases with the light's release mechanism.
     7: {"upper": 14.5, "lower": 10.0, "barb_gap": 12.0, "barb_ledge": 5.0, "barb_flat": 1.0},
+    # v8: v7 with the barb gap widened 0.5 mm (each barb 1.0 mm into the slot instead of 1.25).
+    # The SL-1000 was very tight in v7 on the rigid saddle, and forcing it in strained the PETG
+    # before the m21 lips tore off on a bump. barb_gauge.py pieces cut from the m21 saddle:
+    # 12.5 and 13 both latched well with the SL-1000; the user chose 12.5 (2026-12-07).
+    8: {"upper": 14.5, "lower": 10.0, "barb_gap": 12.5, "barb_ledge": 5.0, "barb_flat": 1.0},
 }
+CURRENT = 8  # the receiver version the truck and rear mounts are built on
 
 # --- Version label, engraved into the front lip below the slot ---
 LABEL_HEIGHT = 0.16  # cap height (~4 mm)

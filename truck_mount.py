@@ -33,7 +33,7 @@ from manifold3d import CrossSection, FillRule, Manifold, OpType
 
 import shredlight_mount as receiver
 
-VERSION = 21
+VERSION = 22  # m22: m21 on receiver v8 (barb gap 12.0 -> 12.5 mm)
 
 # --- Truck (measured by calipers unless noted) ---
 PLATE_T = 21.8       # hanger plate thickness, front to back (21.81 caliper, front truck, 2026-11-13)
@@ -339,8 +339,9 @@ def receiver_rot(roll=None, pitch_down=None):
 
 
 def receiver_dims():
-    """Bounds of the v7 receiver, its inner half-width and the flange gap behind the lip."""
-    body = receiver.left_mount(**receiver.VERSIONS[7])
+    """Bounds of the current receiver (v8 since m22; v7 before), its inner half-width and the
+    flange gap behind the lip."""
+    body = receiver.left_mount(**receiver.VERSIONS[receiver.CURRENT])
     lo, hi = np.array(body.bounding_box()).reshape(2, 3)
     inner = (hi[0] - lo[0]) / 2 - receiver.T * receiver.IN
     gap = (receiver.GAP + receiver.FIT) * receiver.IN
@@ -748,14 +749,14 @@ def check_mesh(m, name):
 
 
 def check_receiver_unchanged(saddle, rrot, roff):
-    """The receiver (lip, slot, barbs, rails, flange gap) must be exactly v7's: nothing added
+    """The receiver (lip, slot, barbs, rails, flange gap) must be exactly the current version's: nothing added
     for the clamp may reach into it. m9's first build filled the slot this way."""
     body, lo, hi = receiver_body()
     local = saddle.translate(list(-roff)).transform(np.column_stack([np.linalg.inv(rrot), [0, 0, 0]]))
     zone = Manifold.cube([hi[0] - lo[0], hi[1] - lo[1], hi[2] + 0.001]).translate([lo[0], lo[1], 0])
     diff = ((local ^ zone) - body).volume() + ((body ^ zone) - local).volume()
     if diff > 0.01:
-        raise RuntimeError(f"receiver differs from v7 by {diff:.2f} mm^3")
+        raise RuntimeError(f"receiver differs from v{receiver.CURRENT} by {diff:.2f} mm^3")
 
 
 def main():

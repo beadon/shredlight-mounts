@@ -8,6 +8,8 @@ barbs snap over it.
 
 **Status: v1.4** (2026-11-29). Every part in the release is printed and fitted on the board: the receiver (v7), the front truck clamps (m21, both sides: a thicker front arm, and the saddle's chamfers now sit flush on the strut) and the rear light mount (r7: a split shoe in the rear truck's oval hole, a lower part under the hole's lip with a nut sealed inside it and an upper part that carries the lights; very stable, and the charging-port cover still comes out between the lights). The [v1.4 release](https://github.com/beadon/shredlight-mounts/releases/tag/v1.4) has the STLs to print, and a printable stand-in for the charging-port cover. The version history of each part is in the roadmap below.
 
+**Since v1.4 (built, not yet printed on a mount):** receiver **v8**, whose barbs are 0.5 mm less tight (12.5 mm tip to tip instead of 12) after SL-1000 testing, and the mounts rebuilt on it: front clamps **m22** and rear mount **r8**. Nothing else changed.
+
 ## See it mounted
 
 The lights (blue boxes) on their mounts (red), on **schematic** trucks: only the parts the mounts
@@ -27,9 +29,9 @@ Ready-to-slice STLs, each exported in its print orientation (see [PRINT_SETTINGS
 
 | Folder | What |
 |---|---|
-| [`out/`](out) | The Shredlight mount itself (the receiver the light clips into), left and right, every fit version: `shredlight_mount_{left,right}_v1`…`v7`. **v7 is the mount to print.** |
-| [`out/truck/`](out/truck) | Front truck clamps: saddle and keeper per side, m6–m19, m20 (built, not printed: a thicker front arm after an impact broke m19), **m21** (current; printed and fitted on both sides 2026-11-29: m20 with the saddle's chamfers matched to the strut), plus `assembly_m*.obj` for Blender. |
-| [`out/rear/`](out/rear) | Rear light mount: **r7** (current; printed and fitted 2026-11-27: a split shoe), `rear_mount_r7.stl` and `rear_lower_r7.stl`, the bar-less `rear_shoe_test_r7.stl`, and `rear_assembly_r7.obj` for Blender; r5 and r6 (one part, superseded); `dummy_charge_cover_v6.stl`, a stand-in for the charging-port cover. |
+| [`out/`](out) | The Shredlight mount itself (the receiver the light clips into), left and right, every fit version: `shredlight_mount_{left,right}_v1`…`v8`. **v8 is the mount to print** (v7 with 12.5 mm barbs). |
+| [`out/truck/`](out/truck) | Front truck clamps: saddle and keeper per side, m6–m19, m20 (built, not printed: a thicker front arm after an impact broke m19), **m21** (printed and fitted on both sides 2026-11-29: m20 with the saddle's chamfers matched to the strut), **m22** (current: m21 on receiver v8, built, not printed), plus `assembly_m*.obj` for Blender. |
+| [`out/rear/`](out/rear) | Rear light mount: **r8** (current: r7 on receiver v8, built, not printed; `rear_mount_r8.stl`, `rear_lower_r8.stl`, `rear_assembly_r8.obj`), **r7** (printed and fitted 2026-11-27: a split shoe), `rear_mount_r7.stl` and `rear_lower_r7.stl`, the bar-less `rear_shoe_test_r7.stl`, and `rear_assembly_r7.obj` for Blender; r5 and r6 (one part, superseded); `dummy_charge_cover_v6.stl`, a stand-in for the charging-port cover. |
 
 Older versions are in the git history. The `*_art` engraved saddles aren't in the repo: the artwork
 isn't GPL (see [art/NOTICE.md](art/NOTICE.md)), so `truck_mount.py` builds them locally only.
@@ -64,7 +66,8 @@ piece, along the first layers, because the saddle prints lip-down. Both lights w
 - `barb_gauge.py` writes four test pieces (`out/barb_gauge/`) cut from the real m21 saddle: lip,
   thickened rails and the block behind them, with the gap between the barb tips widened to 12.5,
   13, 13.5 and 14 mm (v7: 12). Print them like the saddle (lip down, 100% infill) and use the
-  smallest gap an SL-1000 goes into without forcing that still latches.
+  smallest gap an SL-1000 goes into without forcing that still latches. **Result (2026-12-07):** 12.5
+  and 13 both latch well; 12.5 is now receiver v8, and m22 and r8 are built on it.
 - For the heavier light, a saddle that carries the stock SL-1000 metal clip instead of a printed lip.
 
 **If an SL-1000 is damaged:** in that crash one light's plastic bottom tray (the shell under the
@@ -121,9 +124,10 @@ Each version is engraved on the front lip (e.g. `V2 L`), so a printed part can b
 | v4 | 13.00 / 10.00 mm | Works, but the upper slot also spreads about 1 mm. |
 | v5 | 14.50 / 10.00 mm | Upper widened by the measured spread plus clearance. No deformation and snug, but it holds by friction only. |
 | v6 | 14.50 / 10.00 mm | v5's fit, plus a rounded lead-in at the slot entrance and 1.5 mm fillets on the step edges. Holds less well, and the light slides out more easily. Not recommended. |
-| v7 | 14.50 / 10.00 mm | v5 plus snap-fit barbs copied from the stock part: 12 mm tip-to-tip gap, flat latching ledge 5 mm below the top. Snaps in and is very secure. It only releases with the light's release mechanism. **Winner. Print this one.** |
+| v7 | 14.50 / 10.00 mm | v5 plus snap-fit barbs copied from the stock part: 12 mm tip-to-tip gap, flat latching ledge 5 mm below the top. Snaps in and is very secure. It only releases with the light's release mechanism. Winner for the SL-300, but very tight for the SL-1000 on the rigid saddle. |
+| v8 | 14.50 / 10.00 mm | v7 with the barbs 0.25 mm shorter each: 12.5 mm tip-to-tip gap. Chosen from test pieces cut from the m21 saddle (`barb_gauge.py`): an SL-1000 snaps in without forcing and still latches. Not yet tried with an SL-300. **Print this one.** |
 
-The STLs are in [`out/`](out), in millimetres. Print `shredlight_mount_left_v7.stl` and `shredlight_mount_right_v7.stl`.
+The STLs are in [`out/`](out), in millimetres. Print `shredlight_mount_left_v8.stl` and `shredlight_mount_right_v8.stl`.
 
 Keep the corners at the top of the slot sharp. v6 rounded them, and the light lost its grip.
 
@@ -179,8 +183,8 @@ Files are in [`out/truck/`](out/truck):
 
 | File | What it is |
 |---|---|
-| `truck_mount_{left,right}_m21_saddle.stl` | Print receiver-face down, so the lip and barbs are on the bed, as for v7. m9 is designed to need little or no support: the flange channel's roof is chamfered at 45° up to a ~15 mm bridge (m12), and the only other real overhang is the short hook lip at the top. Slice it without supports first and check the preview. |
-| `truck_mount_{left,right}_m21_keeper.stl` | Prints **standing on its upper end** with no supports (m17; m16 printed flat top down, m1–m15 nut pocket down), so the screw's pull runs along the layers. The footprint is small (about 39 × 6.5 mm, 20 mm tall), but it prints fine without a brim. The pocket takes a plain M4 nut (6.9 mm across flats, 3.2 mm thick). |
+| `truck_mount_{left,right}_m22_saddle.stl` | Print receiver-face down, so the lip and barbs are on the bed, as for v7. m9 is designed to need little or no support: the flange channel's roof is chamfered at 45° up to a ~15 mm bridge (m12), and the only other real overhang is the short hook lip at the top. Slice it without supports first and check the preview. |
+| `truck_mount_{left,right}_m22_keeper.stl` | Prints **standing on its upper end** with no supports (m17; m16 printed flat top down, m1–m15 nut pocket down), so the screw's pull runs along the layers. The footprint is small (about 39 × 6.5 mm, 20 mm tall), but it prints fine without a brim. The pocket takes a plain M4 nut (6.9 mm across flats, 3.2 mm thick). |
 | `chamfer_gauge_20.stl` … `chamfer_gauge_40.stl`, `chamfer_gauges_all.stl` | **Test strips** (`chamfer_gauge.py`): 5 mm slices of the saddle's channel with the strut's skyward chamfers at 20–40° (the angle is raised on each). m1–m20 model those chamfers at only ~15° (1.5 mm deep, unmeasured), which leaves a wedge gap between the saddle and the strut. Push each strip down onto the strut from the sky side; the one that sits with no gap is the angle for the next saddle. Print flat, label up, no supports. |
 | `assembly_m21.obj` (coloured, named parts, with a light-sized placeholder) and `assembly_m21_*.stl` | Both mounts on a **schematic** hanger, in mounted positions, for checking in Blender. Only the struts' cross-section is measured; the beam and pivot block are placeholder boxes. Not for printing. |
 
@@ -235,8 +239,8 @@ threadlocker.
 
 | File (in `out/rear/`) | |
 |---|---|
-| `rear_mount_r7.stl` | **r7, current (printed and fitted 2026-11-27):** the upper part of the split shoe with the light bar. Receiver faces down, like r6. The slicer wants one tree inside the counterbore, up to the screw head's seat: block it and let it bridge. |
-| `rear_lower_r7.stl` | **r7, current:** the lower part. Prints on its flat bottom, **no supports**. **Pause the print at 3.8 mm** (with 0.2 mm layers, add the pause on the 4.00 mm layer) and drop a plain M4 nut into the hex pocket, then resume. |
+| `rear_mount_r8.stl` (r8), `rear_mount_r7.stl` (r7) | **r8, current: r7 on receiver v8. r7 printed and fitted 2026-11-27:** the upper part of the split shoe with the light bar. Receiver faces down, like r6. The slicer wants one tree inside the counterbore, up to the screw head's seat: block it and let it bridge. |
+| `rear_lower_r8.stl`, `rear_lower_r7.stl` | **r8 and r7, identical:** the lower part. Prints on its flat bottom, **no supports**. **Pause the print at 3.8 mm** (with 0.2 mm layers, add the pause on the 4.00 mm layer) and drop a plain M4 nut into the hex pocket, then resume. |
 | `rear_shoe_test_r7.stl` | **Test part:** the r7 upper part without the light bar. Prints top face down, plug up, like the earlier test shoes; block the tree in the counterbore. |
 | `rear_mount_r6.stl` | **Superseded by r7.** Receiver faces down, the shoe and its plug pointing up, ready to slice. No supports: besides the two channel-roof bridges, what overhangs is the nut slot's ceiling and near-level round holes, as on the r4 shoe. |
 | `rear_shoe_test_vnose.stl` | **Test part:** the r6 shoe on its own (no light bar) with a V-block nose on the plug (`NOSE_RELIEF`, see below). Prints like `rear_mount_r6.stl`, top face down, no supports. |
@@ -421,7 +425,9 @@ clamp path (head, front arm, keeper, nut), or it will lose preload faster.
 
 - [x] Final slot: v5 (14.5 / 10 mm)
 - [x] v6 (lead-in and step fillets): holds worse, so v5 stays
-- [x] v7 (v5 + snap-fit barbs): **final**. Snaps in and stays put.
+- [x] v7 (v5 + snap-fit barbs): snaps in and stays put
+- [x] v8 (v7 with a 12.5 mm barb gap): chosen with SL-1000 barb gauges cut from the m21 saddle (2026-12-07)
+- [ ] Print m22 and r8 and check the SL-1000 and the SL-300 in them
 - [x] Truck mount m1: closed receiver box (it would trap grit), so it was replaced by m2
 - [x] Truck mount m2: modelled with the strut 32 mm across; really 22.5 mm, so it would not clamp
 - [x] Truck mount m3: modelled with the strut 22.5 mm across; really ~9 mm across (22 mm is its front-to-back depth)

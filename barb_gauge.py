@@ -70,7 +70,8 @@ def engrave(m, text, z0, lo, hi):
 
 
 def gauge(gap):
-    v7 = receiver.VERSIONS[7]
+    # Gauges were cut from m21 (receiver v7); patch the base version's gap for each one.
+    v7 = receiver.VERSIONS[receiver.CURRENT]
     saved = dict(v7)
     v7["barb_gap"] = gap
     try:
