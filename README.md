@@ -6,22 +6,25 @@ male side of the connection: the light lies on the receiver's face, and its moun
 from the slot's open end (the end the lens points to), hugging the underside of the lip until the
 barbs snap over it.
 
-**Status: v1.4** (2026-11-29). Every part in the release is printed and fitted on the board: the receiver (v7), the front truck clamps (m21, both sides: a thicker front arm, and the saddle's chamfers now sit flush on the strut) and the rear light mount (r7: a split shoe in the rear truck's oval hole, a lower part under the hole's lip with a nut sealed inside it and an upper part that carries the lights; very stable, and the charging-port cover still comes out between the lights). The [v1.4 release](https://github.com/beadon/shredlight-mounts/releases/tag/v1.4) has the STLs to print, and a printable stand-in for the charging-port cover. The version history of each part is in the roadmap below.
+**Status: v1.5** (2026-12-07), **built for the SL-1000 and not yet print-tested**: the first saddles are printing. It changes:
+- **Receiver v8:** barbs 0.5 mm less tight (12.5 mm tip to tip instead of 12) after SL-1000 testing.
+- **Front clamps m24:** the light sits 19.6 mm further forward, with a solid support under its tail ([details](#m23-sl-1000-tail-support)), and a floor just past the light's mounting tongue instead of a deep cavity ([details](#m24-a-floor-under-the-light)).
+- **Rear mount r8:** r7 on receiver v8.
 
-**Since v1.4 (built, not yet printed on a mount):** receiver **v8**, whose barbs are 0.5 mm less tight (12.5 mm tip to tip instead of 12) after SL-1000 testing, and the mounts rebuilt on it: front clamps **m22** and rear mount **r8**. Then front clamps **m23** for the longer, heavier SL-1000: the light sits 19.6 mm further forward, with a solid support under its tail ([details](#m23-sl-1000-tail-support)), and **m24**, which closes the deep cavity under the light with a floor just past its mounting tongue ([details](#m24-a-floor-under-the-light)).
+[v1.4](https://github.com/beadon/shredlight-mounts/releases/tag/v1.4) (2026-11-29) is the last release in which every part was printed and fitted on the board, with SL-300 lights: receiver v7, front clamps m21, rear mount r7. The version history of each part is in the roadmap below.
 
 ## See it mounted
 
 The lights (blue boxes) on their mounts (red), on **schematic** trucks: only the parts the mounts
 touch are measured; the rest are placeholder shapes.
 
-| Front truck (m21) | Rear truck (r7) |
+| Front truck (m24, SL-1000) | Rear truck (r8) |
 |---|---|
 | ![Fly-around of the front truck mounts](docs/flyaround_front.gif) | ![Fly-around of the rear light mount](docs/flyaround_rear.gif) |
-| [Turn it in your browser](out/truck/assembly_m21_view.stl) | [Turn it in your browser](out/rear/rear_assembly_r7_view.stl) |
+| [Turn it in your browser](out/truck/assembly_m24_view.stl) | [Turn it in your browser](out/rear/rear_assembly_r8_view.stl) |
 
 The browser links open GitHub's 3D viewer (drag to turn, scroll to zoom). For colours and separate
-parts, open `out/truck/assembly_m21.obj` or `out/rear/rear_assembly_r7.obj` in Blender.
+parts, open `out/truck/assembly_m24.obj` or `out/rear/rear_assembly_r8.obj` in Blender.
 
 ## Where the files are
 
@@ -137,7 +140,7 @@ v2 and v4 both spread about 1 mm, which puts the SL-300's upper tongue at about 
 
 A two-part clamp holds the v7 receiver on the truck. The Mach One S hanger has no mounting holes, so the clamp grips a strut directly: the diagonal "rake" above each triangular window in the hanger plate. Left and right are mirror images, one per strut.
 
-![Truck mount m21 on a schematic front truck, four views](docs/render_front.png)
+![Truck mount m24 with SL-1000s on a schematic front truck, four views](docs/render_front.png)
 
 ### m23: SL-1000 tail support
 
@@ -470,6 +473,7 @@ clamp path (head, front arm, keeper, nut), or it will lose preload faster.
 - [x] v8 (v7 with a 12.5 mm barb gap): chosen with SL-1000 barb gauges cut from the m21 saddle (2026-12-07)
 - [x] Truck mount m23 (SL-1000): platform 19.6 mm forward and a solid tail support; built and checked in Blender (2026-12-07)
 - [x] Truck mount m24 (floor 6.4 mm below the face, just past the SL-1000's 6.1 mm tongue): built (2026-12-07)
+- [x] **v1.5** (2026-12-07, not yet print-tested): receiver v8, front truck clamps m24, rear light mount r8
 - [ ] Print m24 and r8: check the floor for sag, and that the SL-1000 latches without binding or rocking; try an SL-300 too
 - [x] Truck mount m1: closed receiver box (it would trap grit), so it was replaced by m2
 - [x] Truck mount m2: modelled with the strut 32 mm across; really 22.5 mm, so it would not clamp
