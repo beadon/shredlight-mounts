@@ -74,6 +74,9 @@ def gauge(gap):
     v7 = receiver.VERSIONS[receiver.CURRENT]
     saved = dict(v7)
     v7["barb_gap"] = gap
+    # m23 moved the platform forward and added a tail support; the gauges stay m21/m22 sections.
+    layout = t.PLATFORM_FORWARD, t.TAIL_SUPPORT
+    t.PLATFORM_FORWARD, t.TAIL_SUPPORT = 0.0, 0.0
     try:
         parts, _, rrot, roff = t.right_parts()
         m, z0 = receiver_section(parts["saddle"], rrot, roff)
@@ -82,6 +85,7 @@ def gauge(gap):
     finally:
         v7.clear()
         v7.update(saved)
+        t.PLATFORM_FORWARD, t.TAIL_SUPPORT = layout
     # Lip face down on the bed, as the saddle prints.
     m = m.mirror([0, 0, 1])
     lo_ = np.array(m.bounding_box()).reshape(2, 3)[0]

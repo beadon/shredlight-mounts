@@ -33,7 +33,7 @@ from manifold3d import CrossSection, FillRule, Manifold, OpType
 
 import shredlight_mount as receiver
 
-VERSION = 22  # m22: m21 on receiver v8 (barb gap 12.0 -> 12.5 mm)
+VERSION = 23  # m23: m22 with the platform 19.6 mm forward and a tail support (SL-1000)
 
 # --- Truck (measured by calipers unless noted) ---
 PLATE_T = 21.8       # hanger plate thickness, front to back (21.81 caliper, front truck, 2026-11-13)
@@ -127,17 +127,30 @@ LEMANS_GAP = 5.0     # between them
 SLASH_W = 3.0        # slash width, measured nose to tail
 SLASH_RAKE = 0.5     # each leans this far toward the nose per mm of height
 SLASHES = [(18.0, 10.0), (12.0, 13.0), (6.0, 10.0)]   # (mid-height distance behind the nose end, height)
+# m23 (SL-1000, 2026-12-07): the SL-1000 is 94 mm long and 123 g, and its tail overhangs the receiver's
+# closed end by 19.6 mm (measured in a 12.5 barb gauge). In a crash both m21 lips tore off: the truck
+# swung hard on its bushings, the tails hit the swing arm, and each tail levered its lip off the rails.
+# So the platform slides PLATFORM_FORWARD forward along its length (same height, same aim; the screw
+# now crosses the slot's lower part), so nothing reaches further back than m22's receiver did, and a
+# solid TAIL_SUPPORT, flush with the face, carries the tail so it can't lever the lip.
+PLATFORM_FORWARD = 19.6  # along the light, toward the nose
+TAIL_SUPPORT = 19.6  # solid support behind the receiver's closed end, flush with its face
+TAIL_DRAIN_W = 0.0   # optional grit drain through the support (0 = none): the flange channel now ends at
+TAIL_DRAIN_H = 4.0   # the receiver's closed end. A 6 mm tunnel drew slicer supports inside it, so it is off
 BEAM_CLEAR = 5.0     # minimum gap from the receiver end of the part to the (schematic) axle beam
 # Optional picture engraved on the pedestal's tail-facing wall (the large flat side you see
 # from behind the board). Off unless the image exists; it's kept out of the repo (art/ is
 # gitignored) and the engraved parts are written as separate, gitignored *_art.stl files.
 ART = {"image": "art/source.png", "crop": (200, 20, 1440, 1180), "threshold": 100,
-       "stroke": 0.4, "depth": 0.6, "margin": 1.5}
+       "stroke": 0.4, "depth": 0.6, "margin": 1.8}  # m23: 1.5 -> 1.8 (the larger wall left one degenerate triangle)
 HANGER_CLEAR = 2.0   # minimum gap to the (schematic) hanger in the assembly check
 
 # Light envelope for the assembly preview only (estimated from a photo, not measured)
 LIGHT_L, LIGHT_W, LIGHT_H = 78.0, 32.0, 30.0
 LIGHT_LENS_PROUD = 5.0  # lens ahead of the platform's front edge
+# m23: the front placeholder is the SL-1000 (the rear mount keeps the SL-300-sized LIGHT_* box)
+SL1000_L, SL1000_W, SL1000_H = 94.0, 28.96, 39.0  # length and tail width measured; height (head) est.
+SL1000_LENS_PROUD = 94.0 - 57.15 - 19.60  # lens past the receiver's open end: tail overhang 19.60 measured
 
 # --- Assembly preview only (schematic hanger; nothing here affects the printed parts) ---
 CLAMP_OFFSET = 40.0  # clamp centre from the board centreline, measured across
@@ -391,6 +404,10 @@ def pod_placement(rot, rrot):
     for s in np.arange(0, 120, 0.25):
         off = seat + s * axis - rrot @ target
         if (place(pocket, rrot, off) ^ blockers).is_empty():
+            # m23: then slide it straight forward along its length; it must still clear.
+            off = off + PLATFORM_FORWARD * rrot[:, 1]
+            if not (place(pocket, rrot, off) ^ blockers).is_empty():
+                raise RuntimeError("the platform moved forward runs into the clamp or the screw head")
             return off
     raise RuntimeError("no platform position clears the clamp")
 
@@ -408,6 +425,28 @@ def backbone_local(roof, root_y):
         [x0, root_y - 1.0, z0 - BACKBONE_ROOT])
     nose = Manifold.cube([x1 - x0, 1.0, hi[2] - z0]).translate([x0, hi[1] - 1.0, z0])
     return slab + (root + nose).hull()
+
+
+def tail_support_local(roof):
+    """m23, in the receiver's frame: a solid block behind the receiver's closed end, TAIL_SUPPORT long,
+    its top flush with the receiver's face (the SL-1000's underside is flat and flush to the tail),
+    as wide as the thickened rails and as deep as the backbone, so the tail can't lever the lip."""
+    _, lo, hi, _, _ = receiver_dims()
+    x0, x1 = lo[0] - RAIL_EXTRA, hi[0] + RAIL_EXTRA
+    z0 = roof - CHANNEL_CHAMFER - BACKBONE_BRIDGE
+    return Manifold.cube([x1 - x0, TAIL_SUPPORT + 0.01, hi[2] - z0]).translate([x0, lo[1] - TAIL_SUPPORT, z0])
+
+
+def tail_drain_local(gap):
+    """m23: grit drain from the flange channel out through the back of the tail support: TAIL_DRAIN_W
+    wide, its top just under the face skin, with a 45 deg pointed roof as printed (face down)."""
+    _, lo, _, _, _ = receiver_dims()
+    w, h = TAIL_DRAIN_W / 2, TAIL_DRAIN_H
+    top = gap - 0.05   # just under the channel's ceiling: level with it leaves slivers a slicer 'repairs'
+    cs = CrossSection([[(-w, top), (-w, top - h), (0, top - h - w), (w, top - h), (w, top)]])
+    # Extrude along local y: the profile is drawn in (x, z).
+    m = cs.extrude(TAIL_SUPPORT + 60).transform(np.array([[1.0, 0, 0, 0], [0, 0, 1.0, 0], [0, 1.0, 0, 0]]))
+    return m.translate([0, lo[1] + 1.0 - (TAIL_SUPPORT + 60), 0])
 
 
 def beam_keepout(rot, rrot, roff):
@@ -467,8 +506,12 @@ def right_parts():
 
     # Channel under the lip, between the rails, open at both ends: the light's flange
     # slides through it, and grit can leave from the front or the rear.
-    channel = place(Manifold.cube([2 * inner, hi[1] - lo[1] + 80, gap + POD_REAR]).translate(
-        [-inner, lo[1] - 40, -POD_REAR]), rrot, roff)
+    # m23: with a tail support the channel stops at the receiver's closed end (the support is
+    # solid behind it) and grit leaves through the narrow drain instead.
+    ch_y0 = lo[1] if TAIL_SUPPORT else lo[1] - 40
+    ch_len = hi[1] + 40 - ch_y0
+    channel = place(Manifold.cube([2 * inner, ch_len, gap + POD_REAR]).translate(
+        [-inner, ch_y0, -POD_REAR]), rrot, roff)
 
     strut = place(along_u(strut_profile(LINER), 400), rot)
     access = place(screw_hole() + driver_access(), rot)
@@ -483,14 +526,14 @@ def right_parts():
         if not dip.is_empty():
             roof = float(((np.asarray(dip.to_mesh().vert_properties)[:, :3] - roff) @ rrot[:, 2]).max())
         assert roof < gap, "saddle reaches into the flange gap"
-        channel = place(Manifold.cube([2 * inner, hi[1] - lo[1] + 80, gap - roof]).translate(
-            [-inner, lo[1] - 40, roof]), rrot, roff)
+        channel = place(Manifold.cube([2 * inner, ch_len, gap - roof]).translate(
+            [-inner, ch_y0, roof]), rrot, roff)
         # Roof raised as a flat-topped gable: 45 deg chamfers up from each rail, then a short
         # bridge. As printed (face down) the chamfers are 45 deg walls that need no support.
         c = CHANNEL_CHAMFER
-        span = hi[1] - lo[1] + 80
-        gable = (Manifold.cube([2 * inner, span, 0.01]).translate([-inner, lo[1] - 40, roof])
-                 + Manifold.cube([2 * (inner - c), span, 0.01]).translate([-inner + c, lo[1] - 40, roof - c])).hull()
+        span = ch_len
+        gable = (Manifold.cube([2 * inner, span, 0.01]).translate([-inner, ch_y0, roof])
+                 + Manifold.cube([2 * (inner - c), span, 0.01]).translate([-inner + c, ch_y0, roof - c])).hull()
         channel += place(gable, rrot, roff)
         # Inside the platform's outline the pedestal stops at the channel roof: the lip, slot,
         # barbs and rails come from v7 alone, unchanged.
@@ -499,7 +542,18 @@ def right_parts():
                 - place(pedestal_voids_local(), rot)
         webs -= place(Manifold.cube([hi[0] - lo[0], hi[1] - lo[1], hi[2] + 1 - roof]).translate(
             [lo[0], lo[1], roof]), rrot, roff)
+        if TAIL_SUPPORT:
+            # Trimmed BEAM_CLEAR off the (schematic) axle beam at any depth, not only near the face
+            # as beam_keepout does: the support is deeper than the old receiver end there.
+            t0 = clamp_offset()
+            grown = place(box(-BEAM_HALF, BEAM_HALF, -BEAM_H - BEAM_CLEAR, BEAM_CLEAR, -HALF_T - BEAM_CLEAR,
+                              HALF_T + BEAM_CLEAR), plate_frame()).translate(list(-t0))
+            # Swept away from the face (up, as printed) so the trim leaves no ceiling to support.
+            grown = (grown + grown.translate(list(-60 * rrot[:, 2]))).hull()
+            webs += place(tail_support_local(roof), rrot, roff) - place(pedestal_voids_local(), rot) - grown
     webs -= channel
+    if TAIL_SUPPORT and TAIL_DRAIN_W:
+        webs -= place(tail_drain_local(gap), rrot, roff)
     saddle = (saddle + webs) + pod - strut - access - place(fin_groove(), rot)
     if BACKBONE:
         saddle -= beam_keepout(rot, rrot, roff)
@@ -563,10 +617,10 @@ def stripes_local(saddle):
 
 
 def light_envelope(rrot, roff):
-    """Placeholder box where the SL-300 sits on the platform (estimated size)."""
+    """Placeholder box where the SL-1000 sits on the platform (m23; m1-m22 an SL-300-sized box)."""
     _, lo, hi = receiver_body()
-    front = hi[1] + LIGHT_LENS_PROUD
-    box_ = Manifold.cube([LIGHT_W, LIGHT_L, LIGHT_H]).translate([-LIGHT_W / 2, front - LIGHT_L, hi[2]])
+    front = hi[1] + SL1000_LENS_PROUD
+    box_ = Manifold.cube([SL1000_W, SL1000_L, SL1000_H]).translate([-SL1000_W / 2, front - SL1000_L, hi[2]])
     return place(box_, rrot, roff)
 
 

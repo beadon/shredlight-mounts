@@ -8,7 +8,7 @@ barbs snap over it.
 
 **Status: v1.4** (2026-11-29). Every part in the release is printed and fitted on the board: the receiver (v7), the front truck clamps (m21, both sides: a thicker front arm, and the saddle's chamfers now sit flush on the strut) and the rear light mount (r7: a split shoe in the rear truck's oval hole, a lower part under the hole's lip with a nut sealed inside it and an upper part that carries the lights; very stable, and the charging-port cover still comes out between the lights). The [v1.4 release](https://github.com/beadon/shredlight-mounts/releases/tag/v1.4) has the STLs to print, and a printable stand-in for the charging-port cover. The version history of each part is in the roadmap below.
 
-**Since v1.4 (built, not yet printed on a mount):** receiver **v8**, whose barbs are 0.5 mm less tight (12.5 mm tip to tip instead of 12) after SL-1000 testing, and the mounts rebuilt on it: front clamps **m22** and rear mount **r8**. Nothing else changed.
+**Since v1.4 (built, not yet printed on a mount):** receiver **v8**, whose barbs are 0.5 mm less tight (12.5 mm tip to tip instead of 12) after SL-1000 testing, and the mounts rebuilt on it: front clamps **m22** and rear mount **r8**. Then front clamps **m23** for the longer, heavier SL-1000: the light sits 19.6 mm further forward, with a solid support under its tail ([details](#m23-sl-1000-tail-support)).
 
 ## See it mounted
 
@@ -30,7 +30,7 @@ Ready-to-slice STLs, each exported in its print orientation (see [PRINT_SETTINGS
 | Folder | What |
 |---|---|
 | [`out/`](out) | The Shredlight mount itself (the receiver the light clips into), left and right, every fit version: `shredlight_mount_{left,right}_v1`…`v8`. **v8 is the mount to print** (v7 with 12.5 mm barbs). |
-| [`out/truck/`](out/truck) | Front truck clamps: saddle and keeper per side, m6–m19, m20 (built, not printed: a thicker front arm after an impact broke m19), **m21** (printed and fitted on both sides 2026-11-29: m20 with the saddle's chamfers matched to the strut), **m22** (current: m21 on receiver v8, built, not printed), plus `assembly_m*.obj` for Blender. |
+| [`out/truck/`](out/truck) | Front truck clamps: saddle and keeper per side, m6–m19, m20 (built, not printed: a thicker front arm after an impact broke m19), **m21** (printed and fitted on both sides 2026-11-29: m20 with the saddle's chamfers matched to the strut), **m22** (m21 on receiver v8, built, not printed), **m23** (current: m22 moved 19.6 mm forward with a tail support for the SL-1000, built, not printed), plus `assembly_m*.obj` for Blender. |
 | [`out/rear/`](out/rear) | Rear light mount: **r8** (current: r7 on receiver v8, built, not printed; `rear_mount_r8.stl`, `rear_lower_r8.stl`, `rear_assembly_r8.obj`), **r7** (printed and fitted 2026-11-27: a split shoe), `rear_mount_r7.stl` and `rear_lower_r7.stl`, the bar-less `rear_shoe_test_r7.stl`, and `rear_assembly_r7.obj` for Blender; r5 and r6 (one part, superseded); `dummy_charge_cover_v6.stl`, a stand-in for the charging-port cover. |
 
 Older versions are in the git history. The `*_art` engraved saddles aren't in the repo: the artwork
@@ -139,6 +139,29 @@ A two-part clamp holds the v7 receiver on the truck. The Mach One S hanger has n
 
 ![Truck mount m21 on a schematic front truck, four views](docs/render_front.png)
 
+### m23: SL-1000 tail support
+
+The SL-1000 is 94 mm long and weighs 123 g, about 2.5 times an SL-300, and clicked into the receiver
+its tail overhangs the receiver's closed end by 19.6 mm. In a hard crash on m21 the truck swung side
+to side on its bushings, each light's tail hit the swing arm behind it, and the tail levered the
+1.6 mm front lip off the rails, one side and then the other. It can't be reproduced standing still,
+because the bushings recentre the truck. m23 makes two changes:
+
+- **The light sits 19.6 mm further forward** (`PLATFORM_FORWARD`). The platform slides straight along
+  its length, so the height and aim are unchanged, and the tail now ends where m22's receiver ended.
+  The clamp screw still goes in through the slot, now through its lower part.
+- **A solid tail support** (`TAIL_SUPPORT`) fills the 19.6 mm behind the receiver, flush with its face,
+  as wide as the rails and as deep as the backbone. The SL-1000's underside is flat to the tail, so it
+  rests on the support along its whole length and can't lever the lip. Under the axle beam the support
+  is trimmed to keep the same 5 mm clearance as m22's receiver end.
+
+The flange channel is now closed at the rear (it stays open at the nose). A grit drain through the
+support is in the code (`TAIL_DRAIN_W`) but off: the slicer filled the tunnel with support. Each saddle
+is 47.4 cm³ (m22: 34.8) and needs fewer supports than m22. The keeper is unchanged. In the assembly OBJ
+the light placeholder is now SL-1000-sized (`SL1000_*`).
+
+![m22 and m23 with an SL-1000, from the rider's right and from the rear](docs/m23_tail_support.png)
+
 The renders come from `flyaround.py --stills` (Blender), which also writes `docs/render_rear.png` for the rear mount. `render_views.py` draws an older diagnostic view (`docs/truck_render.png`, m13). A three-view silhouette drawing of one mount is in [`docs/truck_views.png`](docs/truck_views.png).
 
 - **Saddle:** an upside-down U that drops over the strut from above. Its front arm takes the screw, and its rear arm ends in a hook pocket. It carries the receiver platform.
@@ -183,8 +206,8 @@ Files are in [`out/truck/`](out/truck):
 
 | File | What it is |
 |---|---|
-| `truck_mount_{left,right}_m22_saddle.stl` | Print receiver-face down, so the lip and barbs are on the bed, as for v7. m9 is designed to need little or no support: the flange channel's roof is chamfered at 45° up to a ~15 mm bridge (m12), and the only other real overhang is the short hook lip at the top. Slice it without supports first and check the preview. |
-| `truck_mount_{left,right}_m22_keeper.stl` | Prints **standing on its upper end** with no supports (m17; m16 printed flat top down, m1–m15 nut pocket down), so the screw's pull runs along the layers. The footprint is small (about 39 × 6.5 mm, 20 mm tall), but it prints fine without a brim. The pocket takes a plain M4 nut (6.9 mm across flats, 3.2 mm thick). |
+| `truck_mount_{left,right}_m23_saddle.stl` | Print receiver-face down, so the lip and barbs are on the bed, as for v7. m9 is designed to need little or no support: the flange channel's roof is chamfered at 45° up to a ~15 mm bridge (m12), and the only other real overhang is the short hook lip at the top. Slice it without supports first and check the preview. |
+| `truck_mount_{left,right}_m23_keeper.stl` (identical to m22's) | Prints **standing on its upper end** with no supports (m17; m16 printed flat top down, m1–m15 nut pocket down), so the screw's pull runs along the layers. The footprint is small (about 39 × 6.5 mm, 20 mm tall), but it prints fine without a brim. The pocket takes a plain M4 nut (6.9 mm across flats, 3.2 mm thick). |
 | `chamfer_gauge_20.stl` … `chamfer_gauge_40.stl`, `chamfer_gauges_all.stl` | **Test strips** (`chamfer_gauge.py`): 5 mm slices of the saddle's channel with the strut's skyward chamfers at 20–40° (the angle is raised on each). m1–m20 model those chamfers at only ~15° (1.5 mm deep, unmeasured), which leaves a wedge gap between the saddle and the strut. Push each strip down onto the strut from the sky side; the one that sits with no gap is the angle for the next saddle. Print flat, label up, no supports. |
 | `assembly_m21.obj` (coloured, named parts, with a light-sized placeholder) and `assembly_m21_*.stl` | Both mounts on a **schematic** hanger, in mounted positions, for checking in Blender. Only the struts' cross-section is measured; the beam and pivot block are placeholder boxes. Not for printing. |
 
@@ -427,7 +450,8 @@ clamp path (head, front arm, keeper, nut), or it will lose preload faster.
 - [x] v6 (lead-in and step fillets): holds worse, so v5 stays
 - [x] v7 (v5 + snap-fit barbs): snaps in and stays put
 - [x] v8 (v7 with a 12.5 mm barb gap): chosen with SL-1000 barb gauges cut from the m21 saddle (2026-12-07)
-- [ ] Print m22 and r8 and check the SL-1000 and the SL-300 in them
+- [x] Truck mount m23 (SL-1000): platform 19.6 mm forward and a solid tail support; built and checked in Blender (2026-12-07)
+- [ ] Print m23 and r8 and check the SL-1000 and the SL-300 in them
 - [x] Truck mount m1: closed receiver box (it would trap grit), so it was replaced by m2
 - [x] Truck mount m2: modelled with the strut 32 mm across; really 22.5 mm, so it would not clamp
 - [x] Truck mount m3: modelled with the strut 22.5 mm across; really ~9 mm across (22 mm is its front-to-back depth)
