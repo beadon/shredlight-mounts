@@ -33,7 +33,7 @@ from manifold3d import CrossSection, FillRule, Manifold, OpType
 
 import shredlight_mount as receiver
 
-VERSION = 32  # m32: m31 + two vents from the pocket's closed end out the back; pocket fill joined to the tail support
+VERSION = 33  # m33: m32 with the slope under the hook boss at 60 deg (was ~44): PrusaSlicer put a tree under it
 
 # --- Truck (measured by calipers unless noted) ---
 PLATE_T = 21.8       # hanger plate thickness, front to back (21.81 caliper, front truck, 2026-11-13)
@@ -180,6 +180,7 @@ TAIL_DRAIN_H = 4.0   # the receiver's closed end. A 6 mm tunnel drew slicer supp
 # is 8.4 mm behind the plate, 5.4 of it the keeper's hook pocket, so a boss keeps HOOK_WALL behind the
 # pocket (and round its ends and below it) at the old wall plane.
 REAR_TRIM = 4.0
+BOSS_SLOPE = 60.0    # m33: the slope under the hook boss, from level as printed (m26-m32: 45)
 BEAM_CLEAR = 5.0     # minimum gap from the receiver end of the part to the (schematic) axle beam
 # Optional picture engraved on the pedestal's tail-facing wall (the large flat side you see
 # from behind the board). Off unless the image exists; it's kept out of the repo (art/ is
@@ -672,10 +673,13 @@ def rear_trim(saddle, rot, rrot):
     hook_bottom = KEEPER_BOTTOM - HOOK_CLEAR - HOOK_T
     a = LENGTH / 2 + HOOK_CLEAR + HOOK_WALL
     boss = place(box(-a, a, hook_bottom - 1, KEEPER_TOP + HOOK_CLEAR + HOOK_WALL, -BACK_W - 5, -FACE), rot)
-    # As printed (face down) the wall is vertical and the boss is above the trimmed part: run a 45 deg
-    # slope from the boss's underside down to the trimmed plane, so it needs no support.
+    # As printed (face down) the wall is about vertical and the boss is above the trimmed part: run a slope
+    # BOSS_SLOPE from level from the boss's underside down to the trimmed plane, so it needs no support.
+    # m26-m32: 45 deg, which came out 43.9 (the wall is not quite vertical as printed), and with the user's full
+    # profile (40 deg threshold) PrusaSlicer grew a tree under it on the left m32 (2026-12-08).
     down = rrot[:, 2]
-    boss = (boss + boss.translate(list(REAR_TRIM * (down - n)))).hull()
+    rise = np.tan(np.radians(BOSS_SLOPE))
+    boss = (boss + boss.translate(list(REAR_TRIM * (rise * down - n)))).hull()
     return slab - boss
 
 
