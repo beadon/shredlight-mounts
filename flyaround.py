@@ -27,7 +27,7 @@ FRAME_MS = 90
 
 # (OBJ, GIF, STL, title); per-object colours override the OBJ's materials for a clearer picture.
 JOBS = [
-    ("out/truck/assembly_m24.obj", "docs/flyaround_front.gif", "out/truck/assembly_m24_view.stl", "front truck, m24, SL-1000"),
+    ("out/truck/assembly_m33.obj", "docs/flyaround_front.gif", "out/truck/assembly_m33_view.stl", "front truck, m33, SL-1000"),
     ("out/rear/rear_assembly_r8.obj", "docs/flyaround_rear.gif", "out/rear/rear_assembly_r8_view.stl", "rear truck, r8"),
 ]
 COLOURS = {   # name prefix -> RGB
