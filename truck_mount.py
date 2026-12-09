@@ -33,7 +33,7 @@ from manifold3d import CrossSection, FillRule, Manifold, OpType
 
 import shredlight_mount as receiver
 
-VERSION = 29  # m29: m27's channel, the pocket ending 7.5 mm past the slot's closed end, solid behind it
+VERSION = 32  # m32: m31 + two vents from the pocket's closed end out the back; pocket fill joined to the tail support
 
 # --- Truck (measured by calipers unless noted) ---
 PLATE_T = 21.8       # hanger plate thickness, front to back (21.81 caliper, front truck, 2026-11-13)
@@ -133,12 +133,22 @@ CHANNEL_DEPTH = TONGUE_DEPTH + FLOOR_CLEAR
 # by the tail support instead of a hollow the light never reaches (~6.4 mm of the pocket's length).
 POCKET_REACH = 7.0   # 0 = pocket runs to the tail wall, as v7/v8
 POCKET_CLEAR = 0.5
+# m32 (2026-12-08, user): vents from the pocket's closed end out through the back of the part, for the air pushed in
+# at the open nose end (and water and grit). The flange fills the shallow sides of the pocket, so they open into the
+# channel's deep middle. (x, depth below the face) of each centre, mm; teardrops VENT_D across.
+VENT_D = 4.0
+VENTS = [(-6.5, 10.0), (6.5, 10.0)]  # a centre vent (x 0 or -3) exits through the 45 deg slope under
+                     # the hook boss, a down-facing face, and its rim drew supports; x +2..+3 was clean alone, but not beside these
 # m25 (2026-12-08): the printed m24 right saddle's 27.4 mm floor bridge sagged ~0.95 mm (the opening under
 # the lip measured 3.86 mm against 4.81 planned), so the SL-1000 would not slide in far enough. The floor
 # now meets each wall at the floor line (the flange's edges still bear there, so the light can't roll),
 # then 45 deg chamfers rise FLOOR_CHAMFER to a 15.4 mm bridge: the steepest slope that needs no support,
 # and the bridge length m19-m23 printed without trouble. Its sag stays FLOOR_CHAMFER clear of the flange.
-FLOOR_CHAMFER = 7.5  # m28 had 6.9 with its deeper floor line; m29 restores m27's
+FLOOR_CHAMFER = 9.6  # m31 (2026-12-08, user): to take material out, not to make the light's gap taller: the
+                     # middle 16.0 below the face, an 8.2 mm bridge, ~3.6 mm of solid left under it at the thinnest.
+                     # (m30 tried 1.1, a 7.5 mm middle, but its 25.2 mm bridge would sag like m24's; a 90 deg V sunk
+                     # in the middle leaves flat strips held at one wall only, so the floor rises from both walls.)
+                     # m29 7.5; m28 6.9 with its deeper floor line; m27 7.5; m25/m26 6.0
                      # m27 (2026-12-08, user): 6 -> 7.5. The flange bears only on the corner lines, so the middle
                      # can go deeper; 7.5 leaves ~5.2 mm between the channel and the strut's bore (SADDLE_T is 5), and the
                      # bridge is 12.4 mm. 8 leaves 4.75, 10 leaves 3.0.
@@ -466,9 +476,29 @@ def pocket_fill_local():
     _, lo, hi, inner, _ = receiver_dims()
     end = lo[1] + receiver.SLOT_BOTTOM * receiver.IN - POCKET_REACH - POCKET_CLEAR
     z0 = floor_z() - FLOOR_CHAMFER - 0.5
-    # Overlaps the rails, the tail wall and the lip by 0.3 mm (all solid there): flush faces left pinched edges.
+    # Overlaps the rails and the lip by 0.3 mm, and runs 0.3 mm into the tail support (all solid there): flush faces
+    # left pinched edges. m29-m31 started 0.3 mm inside the tail wall instead, which sealed a 0.3 mm hollow slab between
+    # the fill and the tail support wherever the channel ran deeper than the receiver (6-16 mm below the face).
     x, o = inner + 0.3, 0.3
-    return Manifold.cube([2 * x, end - lo[1] - o, hi[2] - receiver.T * receiver.IN + o - z0]).translate([-x, lo[1] + o, z0])
+    return Manifold.cube([2 * x, end - lo[1] + o, hi[2] - receiver.T * receiver.IN + o - z0]).translate([-x, lo[1] - o, z0])
+
+
+def vents_local():
+    """m32, in the receiver's frame: VENTS, teardrops along the light from the pocket's closed end out through the
+    back of the part, so air (and water, grit) pushed in at the open nose end can leave. As printed (face down) they
+    run level, so each has a 45 deg point on its far side from the face (up, as printed) and needs no support."""
+    _, lo, hi, _, _ = receiver_dims()
+    end = lo[1] + receiver.SLOT_BOTTOM * receiver.IN - POCKET_REACH - POCKET_CLEAR
+    r = VENT_D / 2
+    out = Manifold()
+    for x, depth in VENTS:
+        circle = CrossSection.circle(r, 32)
+        point = CrossSection([[(-r / 2 ** 0.5, -r / 2 ** 0.5), (0, -r * 2 ** 0.5), (r / 2 ** 0.5, -r / 2 ** 0.5),
+                               (0, 0)]])
+        tear = (circle + point).translate([x, hi[2] - depth])   # drawn in (x, z); the point toward -z (up as printed)
+        m = tear.extrude(120).transform(np.array([[1.0, 0, 0, 0], [0, 0, 1.0, 0], [0, 1.0, 0, 0]]))
+        out += m.translate([0, end + 1.0 - 120, 0])
+    return out
 
 
 def floor_z():
@@ -618,6 +648,8 @@ def right_parts():
     saddle = (saddle + webs) + pod - strut - access - place(fin_groove(), rot)
     if POCKET_REACH:
         saddle += place(pocket_fill_local(), rrot, roff)
+    if VENTS:
+        saddle -= place(vents_local(), rrot, roff)
     if BACKBONE:
         saddle -= beam_keepout(rot, rrot, roff)
     inv = np.column_stack([rrot.T, -rrot.T @ roff])
@@ -932,6 +964,10 @@ def main():
         # Print orientations: saddle receiver-face down, keeper on its end.
         if check_mesh(saddle, f"{tag} saddle") != (0, 0):   # m24: the plain saddle was never checked
             raise RuntimeError(f"{tag} saddle mesh has defects")
+        # m32: a clean mesh can still hold a sealed void (m29-m31 had an 87 mm^3 slab behind the pocket fill);
+        # manifold returns it as a second, negative-volume shell.
+        if len(saddle.decompose()) != 1:
+            raise RuntimeError(f"{tag} saddle is not one solid: shells {[round(m.volume()) for m in saddle.decompose()]}")
         receiver.write_stl(face_down(saddle, srot[:, 2]), out / f"{tag}_saddle.stl")
         kl = keeper_local() if side == "right" else keeper_local().mirror([1, 0, 0])
         # m17: on its upper end (where the nut block runs out), screw axis level, so the screw's pull

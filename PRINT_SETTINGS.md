@@ -66,14 +66,16 @@ All STLs are exported in their print orientation; slice them without rotating.
 - **Front truck saddles m21** (`out/truck/truck_mount_*_m21_saddle.stl`; m20 the same): as m19, but print them **solid (100 % infill)**,
   the same per-object override as the keepers below, or at least 5–6 perimeters. A 3D-honeycomb m19 saddle broke
   through its front arm when pushed into a post (2026-11-26), and the fracture face was mostly infill.
-- **Front truck saddles m29** (`out/truck/truck_mount_*_m29_saddle.stl`; m22-m24 the same): as m21, solid PETG, plus
+- **Front truck saddles m32** (`out/truck/truck_mount_*_m32_saddle.stl`; m22-m24 the same): as m21, solid PETG, plus
   **an outer brim (Skirt and brim → Brim type *Outer brim only*, 5 mm)** and **a draft shield (Skirt and brim → Skirts
   1 loop, Draft shield *Enabled*)**. The m24 left saddle's face curled up off the bed at its nose-end outboard corner,
   about 25 mm in (2026-12-08): a solid 87 mm long part printed with no brim, in open air with drafts. Trim the brim off the
   face's outer edges, which are outside the light's seat. Clean the sheet with dish soap and hot water, and let the bed
-  cool completely before taking the part off, so prying doesn't bend the 1.6 mm lip. m29 also raises the channel floor's
-  bridge on 45° chamfers (12.4 mm span, 7.5 mm clear of the flange): m24's 27.4 mm floor bridge sagged ~0.95 mm into
-  the flange's path. Supports are as m24's: trees only around the screw hole.
+  cool completely before taking the part off, so prying doesn't bend the 1.6 mm lip. m32 also raises the channel floor's
+  bridge on 45° chamfers (8.2 mm span, 9.6 mm clear of the flange): m24's 27.4 mm floor bridge sagged ~0.95 mm into
+  the flange's path. Two 4 mm vents run from the pocket's closed end out through the back; they are teardrops with
+  a 45° point on top as printed and need no support. Supports are as m24's: trees only around the screw hole.
+  Don't print m29: a sealed 0.3 mm hollow slab behind its pocket fill weakens the lip's closed end (fixed in m32).
 - **Keepers** (`out/truck/truck_mount_*_m21_keeper.stl`, the same part as m18–m20's): **standing on the keeper's upper end** (m17), screw
   axis level, so the screw's pull and the keeper's bending run along the layers. m16 printed flat, and both keepers
   split round the nut. Supports off: the nut pocket's roof is a short flat bridge, and the screw hole has a 45° teardrop top.
