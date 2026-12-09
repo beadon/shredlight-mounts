@@ -33,7 +33,7 @@ from manifold3d import CrossSection, FillRule, Manifold, OpType
 
 import shredlight_mount as receiver
 
-VERSION = 24  # m24: m23 with a floor just under the flange gap instead of the deep gabled channel
+VERSION = 29  # m29: m27's channel, the pocket ending 7.5 mm past the slot's closed end, solid behind it
 
 # --- Truck (measured by calipers unless noted) ---
 PLATE_T = 21.8       # hanger plate thickness, front to back (21.81 caliper, front truck, 2026-11-13)
@@ -123,8 +123,25 @@ BACKBONE_BRIDGE = 3.0  # backbone material over the channel roof's flat bridge
 # m23 depth (it is still sized from the clamp's roof), so the platform is as stiff as before.
 CHANNEL_FLOOR = True
 TONGUE_DEPTH = 6.1   # the SL-1000's mounting tongue: light's underside to the flange's far face (user, caliper)
-FLOOR_CLEAR = 0.3    # floor this far beyond the tongue, so 6.4 mm below the face: 0.16 mm into v7/v8's flange
+FLOOR_CLEAR = 0.3    # m24-m27: floor this far beyond the tongue, so 6.4 mm below the face: 0.16 mm into v7/v8's flange
                      # gap, which was copied from the metal bracket (4.76 + FIT) and is deeper than needed
+# m28 set this to 7.0, misreading the user's 7 mm (a length along the slot: see POCKET_REACH). m29 is back to m27's.
+CHANNEL_DEPTH = TONGUE_DEPTH + FLOOR_CLEAR
+# m29 (2026-12-08, user): the light's flange reaches under the lip only this far past the slot's closed end:
+# SL-300 7 mm, SL-1000 5 mm (user, measured from the slot end toward the tail). The pocket stops POCKET_CLEAR
+# past the longer one; behind that, to the receiver's tail wall, it is solid, so the lip's closed end is backed
+# by the tail support instead of a hollow the light never reaches (~6.4 mm of the pocket's length).
+POCKET_REACH = 7.0   # 0 = pocket runs to the tail wall, as v7/v8
+POCKET_CLEAR = 0.5
+# m25 (2026-12-08): the printed m24 right saddle's 27.4 mm floor bridge sagged ~0.95 mm (the opening under
+# the lip measured 3.86 mm against 4.81 planned), so the SL-1000 would not slide in far enough. The floor
+# now meets each wall at the floor line (the flange's edges still bear there, so the light can't roll),
+# then 45 deg chamfers rise FLOOR_CHAMFER to a 15.4 mm bridge: the steepest slope that needs no support,
+# and the bridge length m19-m23 printed without trouble. Its sag stays FLOOR_CHAMFER clear of the flange.
+FLOOR_CHAMFER = 7.5  # m28 had 6.9 with its deeper floor line; m29 restores m27's
+                     # m27 (2026-12-08, user): 6 -> 7.5. The flange bears only on the corner lines, so the middle
+                     # can go deeper; 7.5 leaves ~5.2 mm between the channel and the strut's bore (SADDLE_T is 5), and the
+                     # bridge is 12.4 mm. 8 leaves 4.75, 10 leaves 3.0.
 BACKBONE_ROOT = 6.0  # extra depth where the backbone leaves the pedestal, tapering to 0 at the nose
 RAIL_EXTRA = 1.5 + 0.6  # each rail thickened outward by this much, full length, up to the face
                      # (m15-m18: 1.5; m19 adds the racing stripes' depth, so they cut into added material)
@@ -147,6 +164,12 @@ PLATFORM_FORWARD = 19.6  # along the light, toward the nose
 TAIL_SUPPORT = 19.6  # solid support behind the receiver's closed end, flush with its face
 TAIL_DRAIN_W = 0.0   # optional grit drain through the support (0 = none): the flange channel now ends at
 TAIL_DRAIN_H = 4.0   # the receiver's closed end. A 6 mm tunnel drew slicer supports inside it, so it is off
+# m26 (2026-12-08): the tail-facing wall (the art wall: the rear arm's outer face, swept up to the platform)
+# is the part of the saddle nearest the swing arm when the truck swings hard on its bushings, the same
+# strike that levered the m21 lips off. It moves REAR_TRIM toward the nose along its normal. The rear arm
+# is 8.4 mm behind the plate, 5.4 of it the keeper's hook pocket, so a boss keeps HOOK_WALL behind the
+# pocket (and round its ends and below it) at the old wall plane.
+REAR_TRIM = 4.0
 BEAM_CLEAR = 5.0     # minimum gap from the receiver end of the part to the (schematic) axle beam
 # Optional picture engraved on the pedestal's tail-facing wall (the large flat side you see
 # from behind the board). Off unless the image exists; it's kept out of the repo (art/ is
@@ -437,10 +460,21 @@ def backbone_local(roof, root_y):
     return slab + (root + nose).hull()
 
 
+def pocket_fill_local():
+    """m29, in the receiver's frame: solid filling the flange pocket (and the channel under it) from the receiver's
+    tail wall to POCKET_REACH + POCKET_CLEAR past the slot's closed end."""
+    _, lo, hi, inner, _ = receiver_dims()
+    end = lo[1] + receiver.SLOT_BOTTOM * receiver.IN - POCKET_REACH - POCKET_CLEAR
+    z0 = floor_z() - FLOOR_CHAMFER - 0.5
+    # Overlaps the rails, the tail wall and the lip by 0.3 mm (all solid there): flush faces left pinched edges.
+    x, o = inner + 0.3, 0.3
+    return Manifold.cube([2 * x, end - lo[1] - o, hi[2] - receiver.T * receiver.IN + o - z0]).translate([-x, lo[1] + o, z0])
+
+
 def floor_z():
     """m24: the channel floor's height in the receiver's frame (z = 0 at the back of v8's flange gap)."""
     _, _, hi = receiver_body()
-    return hi[2] - (TONGUE_DEPTH + FLOOR_CLEAR)
+    return hi[2] - CHANNEL_DEPTH
 
 
 def tail_support_local(roof):
@@ -547,6 +581,11 @@ def right_parts():
         floor = floor_z() if CHANNEL_FLOOR else roof
         channel = place(Manifold.cube([2 * inner, ch_len, gap - floor]).translate(
             [-inner, ch_y0, floor]), rrot, roff)
+        if CHANNEL_FLOOR and FLOOR_CHAMFER:
+            c = FLOOR_CHAMFER
+            gable = (Manifold.cube([2 * inner, ch_len, 0.01]).translate([-inner, ch_y0, floor])
+                     + Manifold.cube([2 * (inner - c), ch_len, 0.01]).translate([-inner + c, ch_y0, floor - c])).hull()
+            channel += place(gable, rrot, roff)
         if not CHANNEL_FLOOR:
             # Roof raised as a flat-topped gable: 45 deg chamfers up from each rail, then a short
             # bridge. As printed (face down) the chamfers are 45 deg walls that need no support.
@@ -577,11 +616,35 @@ def right_parts():
     if TAIL_SUPPORT and TAIL_DRAIN_W:
         webs -= place(tail_drain_local(gap), rrot, roff)
     saddle = (saddle + webs) + pod - strut - access - place(fin_groove(), rot)
+    if POCKET_REACH:
+        saddle += place(pocket_fill_local(), rrot, roff)
     if BACKBONE:
         saddle -= beam_keepout(rot, rrot, roff)
     inv = np.column_stack([rrot.T, -rrot.T @ roff])
     saddle -= place(stripes_local(saddle.transform(inv)), rrot, roff)
+    if REAR_TRIM:
+        saddle -= rear_trim(saddle, rot, rrot)
     return {"saddle": saddle, "keeper": keeper, "webs": webs, "pod": pod}, rot, rrot, roff
+
+
+def rear_trim(saddle, rot, rrot):
+    """m26: everything within REAR_TRIM of the tail-facing wall's plane, except the boss round the hook pocket."""
+    n = art_wall_normal(rot, rrot)
+    pts = np.asarray(saddle.to_mesh().vert_properties)[:, :3]
+    d = float((pts @ n).max())                       # the wall plane (the part's extreme along n)
+    # A big slab beyond d - REAR_TRIM, built along n.
+    e1 = np.cross(n, [0, 0, 1.0]); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1)
+    frame = np.column_stack([e1, e2, n])
+    slab = Manifold.cube([400, 400, 50]).translate([-200, -200, 0]).transform(
+        np.column_stack([frame, n * (d - REAR_TRIM)]))
+    hook_bottom = KEEPER_BOTTOM - HOOK_CLEAR - HOOK_T
+    a = LENGTH / 2 + HOOK_CLEAR + HOOK_WALL
+    boss = place(box(-a, a, hook_bottom - 1, KEEPER_TOP + HOOK_CLEAR + HOOK_WALL, -BACK_W - 5, -FACE), rot)
+    # As printed (face down) the wall is vertical and the boss is above the trimmed part: run a 45 deg
+    # slope from the boss's underside down to the trimmed plane, so it needs no support.
+    down = rrot[:, 2]
+    boss = (boss + boss.translate(list(REAR_TRIM * (down - n)))).hull()
+    return slab - boss
 
 
 def stripes_local(saddle):
@@ -758,7 +821,8 @@ def art_cut(saddle, n, mirror=False, print_up=None, nudge=0.0):
     frame = np.column_stack([right, up, n])
     local = saddle.transform(np.column_stack([frame.T, [0, 0, 0]]))
     plane = groups[best, 3]                       # the wall's own height, not the part's
-    wall = local.slice(plane - 0.01).offset(-ART["margin"])
+    # The exposed face only: m26's hook boss stands proud of the trimmed wall, inside the slice just under it.
+    wall = (local.slice(plane - 0.01) - local.slice(plane + 0.01)).offset(-ART["margin"])
     # The wall is a square tipped about 45 deg as seen mounted, so try turning the picture
     # too and keep the angle that fits it largest. Fit on the ink itself (a drawing on a
     # diagonal leaves its bounding box mostly empty), then redraw the ink at the final size so the stroke stays
@@ -832,6 +896,8 @@ def check_receiver_unchanged(saddle, rrot, roff):
     # m24: the floor rises slightly into the old flange gap, so compare from the floor up.
     z0 = max(0.0, floor_z()) + 0.001 if CHANNEL_FLOOR else 0.0
     zone = Manifold.cube([hi[0] - lo[0], hi[1] - lo[1], hi[2] + 0.001 - z0]).translate([lo[0], lo[1], z0])
+    if POCKET_REACH:
+        zone -= pocket_fill_local()   # m29: the filled tail end of the pocket is meant to differ
     diff = ((local ^ zone) - body).volume() + ((body ^ zone) - local).volume()
     if diff > 0.01:
         raise RuntimeError(f"receiver differs from v{receiver.CURRENT} by {diff:.2f} mm^3")
@@ -874,7 +940,7 @@ def main():
         print(f"{tag}: saddle {saddle.volume() / 1000:.1f} cm^3, keeper {keeper.volume() / 1000:.1f} cm^3")
         if Path(ART["image"]).exists():
             n = art_wall_normal(rot, rrot) * (np.array([-1.0, 1, 1]) if side == "left" else 1)
-            for nudge in (0.0, 0.003, -0.003, 0.007, -0.007):
+            for nudge in (0.0, 0.003, -0.003, 0.007, -0.007, 0.011, -0.011, 0.017, -0.017, 0.023):
                 cut = art_cut(saddle, n, mirror=side == "left", print_up=-srot[:, 2], nudge=nudge)
                 art = saddle - cut
                 # Keep only the solid itself: a sealed void (where the slope closes over a gap
@@ -891,9 +957,12 @@ def main():
                 if check_mesh(art, f"{tag} artwork, nudged {nudge} mm") == (0, 0):
                     break
             else:
-                raise RuntimeError("artwork mesh still has defects")
-            receiver.write_stl(face_down(art, srot[:, 2]), out / f"{tag}_saddle_art.stl")
-            scene_art[f"{side}_saddle"] = (art.translate(list(shift)), "saddle")
+                # m26: the art on the trimmed wall beside the hook boss still leaves zero-area slivers.
+                print(f"  WARNING: {tag} artwork mesh has defects; no _art.stl written")
+                art = None
+            if art is not None:
+                receiver.write_stl(face_down(art, srot[:, 2]), out / f"{tag}_saddle_art.stl")
+                scene_art[f"{side}_saddle"] = (art.translate(list(shift)), "saddle")
     receiver.write_stl(scene["hanger_schematic"][0], out / f"assembly_m{VERSION}_hanger_schematic.stl")
     write_obj(scene, out / f"assembly_m{VERSION}.obj")
     if Path(ART["image"]).exists():
